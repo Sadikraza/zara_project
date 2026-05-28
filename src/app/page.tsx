@@ -432,15 +432,23 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
               fontSize: 14, color: 'rgba(255,255,255,0.95)', marginBottom: 18,
               letterSpacing: 0.3, textShadow: '0 1px 4px rgba(0,0,0,0.2)',
             }}>Curated styles for the season</div>
-            <button onClick={() => onNavigate('listing')} style={{
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', gap: 6,
+              backgroundColor: 'rgba(203,184,157,0.25)', borderRadius: 12, padding: '3px 10px',
+              marginBottom: 14, backdropFilter: 'blur(4px)',
+            }}>
+              <div style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#CBB89D' }} />
+              <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 9, fontWeight: 600, color: '#D9C6B0', letterSpacing: 1.5, textTransform: 'uppercase' }}>NEW ARRIVALS</span>
+            </div>
+            <button onClick={() => onNavigate('listing')} className="btn-press btn-ripple" style={{
               fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-              backgroundColor: '#FFFFFF', color: '#111111', border: 'none',
-              padding: '10px 24px', borderRadius: 24, fontSize: 12, fontWeight: 600,
+              backgroundColor: '#111111', color: '#FFFFFF', border: 'none',
+              padding: '10px 28px', borderRadius: 24, fontSize: 12, fontWeight: 600,
               cursor: 'pointer', alignSelf: 'flex-start',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-              letterSpacing: 0.5,
+              boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
+              letterSpacing: 1,
               transition: 'all 0.3s ease',
-            }}>Shop Now</button>
+            }}>SHOP NOW</button>
           </div>
         </div>
       </div>
@@ -1028,15 +1036,17 @@ function ListingScreen({ onSelectProduct, onBack, wishlist, toggleWishlist, them
 }
 
 // ─── 5. PRODUCT DETAIL SCREEN ──────────────────────────────────────────────
-function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWishlist, theme, onShowReviews, onShowSizeGuide, onShare }: {
+function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWishlist, theme, onShowReviews, onShowSizeGuide, onShare, onShowImageZoom }: {
   product: Product; onBack: () => void; onAddToCart: (p: Product, color: string, size: string) => void
   wishlist: number[]; toggleWishlist: (id: number) => void; theme: ThemeType
-  onShowReviews: () => void; onShowSizeGuide: () => void; onShare: () => void
+  onShowReviews: () => void; onShowSizeGuide: () => void; onShare: () => void; onShowImageZoom: () => void
 }) {
   const [selectedColor, setSelectedColor] = useState(product.colors[0])
   const [selectedSize, setSelectedSize] = useState(product.sizes[1] || product.sizes[0])
   const [addedAnim, setAddedAnim] = useState(false)
+  const [activeSlide, setActiveSlide] = useState(0)
   const isWished = wishlist.includes(product.id)
+  const galleryRef = useRef<HTMLDivElement>(null)
 
   const handleAdd = () => {
     onAddToCart(product, selectedColor, selectedSize)
@@ -1074,25 +1084,46 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
       </div>
 
       {/* Image Gallery */}
-      <div className="gallery-scroll" style={{
+      <div ref={galleryRef} onScroll={() => {
+        if (galleryRef.current) {
+          const scrollLeft = galleryRef.current.scrollLeft
+          const width = galleryRef.current.offsetWidth
+          const newSlide = Math.round(scrollLeft / width)
+          if (newSlide !== activeSlide) setActiveSlide(newSlide)
+        }
+      }} className="gallery-scroll" style={{
         display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory',
         gap: 0, marginBottom: 16,
       }}>
         {[0, 1, 2].map(i => (
-          <div key={i} style={{
+          <div key={i} onClick={onShowImageZoom} style={{
             flex: '0 0 100%', scrollSnapAlign: 'start',
-            height: 380, backgroundColor: theme.surface,
+            height: 380, backgroundColor: theme.surface, position: 'relative', cursor: 'zoom-in',
           }}>
             <img src={ASSET(product.image)} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            {/* Slide number indicator */}
+            <div style={{
+              position: 'absolute', top: 12, right: 12,
+              backgroundColor: 'rgba(0,0,0,0.4)', borderRadius: 10, padding: '2px 8px',
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, fontWeight: 500, color: '#FFF',
+              backdropFilter: 'blur(4px)',
+            }}>{i + 1}/3</div>
           </div>
         ))}
       </div>
-      {/* Dots */}
+      {/* Dots - interactive */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginBottom: 20 }}>
         {[0, 1, 2].map(i => (
-          <div key={i} style={{
-            width: i === 0 ? 20 : 6, height: 6, borderRadius: 3,
-            backgroundColor: i === 0 ? theme.text : theme.border,
+          <div key={i} onClick={() => {
+            if (galleryRef.current) {
+              galleryRef.current.scrollTo({ left: i * galleryRef.current.offsetWidth, behavior: 'smooth' })
+              setActiveSlide(i)
+            }
+          }} style={{
+            width: i === activeSlide ? 20 : 6, height: 6, borderRadius: 3,
+            backgroundColor: i === activeSlide ? theme.text : theme.border,
+            transition: 'all 0.3s ease',
+            cursor: 'pointer',
           }} />
         ))}
       </div>
@@ -1141,9 +1172,10 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
               <div key={c} onClick={() => setSelectedColor(c)} style={{
                 width: 32, height: 32, borderRadius: 16,
                 backgroundColor: c, cursor: 'pointer',
-                border: selectedColor === c ? '2.5px solid #111' : '2.5px solid #E0E0E0',
-                transition: 'border 0.2s',
+                border: selectedColor === c ? `2.5px solid ${theme.text}` : `2.5px solid ${theme.border}`,
+                transition: 'all 0.2s',
                 boxShadow: c === '#FFFFFF' ? 'inset 0 0 0 1px #E0E0E0' : 'none',
+                transform: selectedColor === c ? 'scale(1.1)' : 'scale(1)',
               }} />
             ))}
           </div>
@@ -1262,10 +1294,11 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
 }
 
 // ─── 6. CART SCREEN ────────────────────────────────────────────────────────
-function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon, theme }: {
+function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon, theme, couponApplied, couponDiscount }: {
   cart: CartItem[]; onUpdateQty: (idx: number, qty: number) => void
   onRemove: (idx: number) => void; onNavigate: (s: string) => void
   onApplyCoupon: (code: string) => void; theme: ThemeType
+  couponApplied: string; couponDiscount: number
 }) {
   const [coupon, setCoupon] = useState('')
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
@@ -1275,8 +1308,9 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon, th
     }
     return sum
   }, 0)
+  const couponAmount = couponApplied === 'FIRST50' ? Math.min(couponDiscount, subtotal - discount) : Math.round((subtotal - discount) * couponDiscount / 100)
   const delivery = subtotal > 5000 ? 0 : 199
-  const total = subtotal - discount + delivery
+  const total = subtotal - discount - couponAmount + delivery
 
   return (
     <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 100 }}>
@@ -1385,27 +1419,41 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon, th
 
           {/* Coupon */}
           <div style={{ padding: '0 16px 16px' }}>
-            <div style={{
-              display: 'flex', gap: 8,
-            }}>
-              <input
-                value={coupon}
-                onChange={e => setCoupon(e.target.value)}
-                placeholder="Enter coupon code"
-                style={{
-                  flex: 1, padding: '10px 14px', border: `1px solid ${theme.border}`,
-                  borderRadius: 10, fontSize: 12,
+            {couponApplied ? (
+              <div style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                padding: '10px 14px', backgroundColor: 'rgba(34,197,94,0.08)', borderRadius: 10,
+                border: '1px solid rgba(34,197,94,0.2)',
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Icons.CheckCircle size={16} color="#22C55E" />
+                  <div>
+                    <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 600, color: '#22C55E' }}>{couponApplied} applied</div>
+                    <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, color: theme.textSecondary }}>You saved {formatPrice(couponAmount)}</div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  value={coupon}
+                  onChange={e => setCoupon(e.target.value)}
+                  placeholder="Try ZARA10 or FIRST50"
+                  style={{
+                    flex: 1, padding: '10px 14px', border: `1px solid ${theme.border}`,
+                    borderRadius: 10, fontSize: 12,
+                    fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                    outline: 'none', backgroundColor: theme.inputBg, color: theme.text,
+                  }}
+                />
+                <button onClick={() => onApplyCoupon(coupon)} className="btn-press" style={{
                   fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                  outline: 'none', backgroundColor: theme.inputBg, color: theme.text,
-                }}
-              />
-              <button onClick={() => onApplyCoupon(coupon)} style={{
-                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                padding: '10px 20px', backgroundColor: theme.text, color: theme.bg,
-                border: 'none', borderRadius: 10, fontSize: 12, fontWeight: 600,
-                cursor: 'pointer',
-              }}>Apply</button>
-            </div>
+                  padding: '10px 20px', backgroundColor: theme.text, color: theme.bg,
+                  border: 'none', borderRadius: 10, fontSize: 12, fontWeight: 600,
+                  cursor: 'pointer',
+                }}>Apply</button>
+              </div>
+            )}
           </div>
 
           {/* Price Breakdown */}
@@ -1416,6 +1464,7 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon, th
               {[
                 { label: 'Subtotal', value: formatPrice(subtotal) },
                 { label: 'Discount', value: `- ${formatPrice(discount)}`, color: '#22C55E' },
+                ...(couponApplied ? [{ label: `Coupon (${couponApplied})`, value: `- ${formatPrice(couponAmount)}`, color: '#22C55E' }] : []),
                 { label: 'Delivery', value: delivery === 0 ? 'FREE' : formatPrice(delivery), color: delivery === 0 ? '#22C55E' : undefined },
               ].map((row, i) => (
                 <div key={i} style={{
@@ -1462,8 +1511,8 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon, th
 }
 
 // ─── 7. CHECKOUT SCREEN ────────────────────────────────────────────────────
-function CheckoutScreen({ onNavigate, onBack, cart, theme }: {
-  onNavigate: (s: string) => void; onBack: () => void; cart: CartItem[]; theme: ThemeType
+function CheckoutScreen({ onNavigate, onBack, cart, theme, onEditAddress }: {
+  onNavigate: (s: string) => void; onBack: () => void; cart: CartItem[]; theme: ThemeType; onEditAddress: () => void
 }) {
   const [deliveryMethod, setDeliveryMethod] = useState('standard')
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
@@ -1527,7 +1576,7 @@ function CheckoutScreen({ onNavigate, onBack, cart, theme }: {
                 fontSize: 13, fontWeight: 600, color: theme.text,
               }}>Delivery Address</span>
             </div>
-            <Icons.Edit size={14} color="#CBB89D" />
+            <Icons.Edit size={14} color="#CBB89D" onClick={onEditAddress} style={{ cursor: 'pointer' }} />
           </div>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
@@ -2452,6 +2501,117 @@ function OrderHistoryScreen({ onBack, theme }: { onBack: () => void; theme: Them
   )
 }
 
+// ─── IMAGE ZOOM MODAL ───────────────────────────────────────────────────────
+function ImageZoomModal({ imageSrc, productName, theme, onClose }: { imageSrc: string; productName: string; theme: ThemeType; onClose: () => void }) {
+  const [scale, setScale] = useState(1)
+  return (
+    <div onClick={onClose} style={{
+      position: 'absolute', inset: 0, zIndex: 260,
+      backgroundColor: 'rgba(0,0,0,0.9)', display: 'flex', flexDirection: 'column',
+      alignItems: 'center', justifyContent: 'center',
+    }}>
+      <div onClick={e => e.stopPropagation()} style={{ position: 'relative', width: '100%', height: '100%' }}>
+        {/* Close button */}
+        <div onClick={onClose} style={{
+          position: 'absolute', top: 16, right: 16, zIndex: 10,
+          width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.15)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
+          backdropFilter: 'blur(4px)',
+        }}>
+          <Icons.X size={20} color="#FFFFFF" />
+        </div>
+        {/* Zoom Controls */}
+        <div style={{
+          position: 'absolute', bottom: 80, left: '50%', transform: 'translateX(-50%)',
+          display: 'flex', gap: 12, zIndex: 10,
+        }}>
+          <div onClick={() => setScale(s => Math.max(1, s - 0.5))} style={{
+            width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.2)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
+            backdropFilter: 'blur(4px)',
+          }}><Icons.Minus size={18} color="#FFF" /></div>
+          <div style={{
+            padding: '8px 16px', borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)',
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 500, color: '#FFF',
+            display: 'flex', alignItems: 'center',
+          }}>{Math.round(scale * 100)}%</div>
+          <div onClick={() => setScale(s => Math.min(3, s + 0.5))} style={{
+            width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.2)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
+            backdropFilter: 'blur(4px)',
+          }}><Icons.Plus size={18} color="#FFF" /></div>
+        </div>
+        {/* Zoomable Image */}
+        <div style={{
+          width: '100%', height: '100%', overflow: 'auto', display: 'flex',
+          alignItems: 'center', justifyContent: 'center',
+        }}>
+          <img
+            src={imageSrc}
+            alt={productName}
+            onClick={e => e.stopPropagation()}
+            style={{
+              maxWidth: scale > 1 ? 'none' : '100%', maxHeight: scale > 1 ? 'none' : '80%',
+              width: scale > 1 ? `${scale * 100}%` : 'auto',
+              height: scale > 1 ? 'auto' : 'auto',
+              objectFit: 'contain', transition: 'transform 0.2s ease',
+              transform: `scale(${scale})`, transformOrigin: 'center center',
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── ADDRESS EDIT MODAL ─────────────────────────────────────────────────────
+function AddressEditModal({ theme, onClose }: { theme: ThemeType; onClose: () => void }) {
+  const [name, setName] = useState('Priya Sharma')
+  const [phone, setPhone] = useState('9876543210')
+  const [address, setAddress] = useState('42, Jubilee Hills, Road No. 10')
+  const [city, setCity] = useState('Hyderabad')
+  const [pincode, setPincode] = useState('500033')
+  return (
+    <div onClick={onClose} style={{
+      position: 'absolute', inset: 0, zIndex: 250,
+      backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'flex-end',
+    }}>
+      <div onClick={e => e.stopPropagation()} className="modal-slide-up" style={{
+        width: '100%', maxHeight: '85%', backgroundColor: theme.bg,
+        borderRadius: '20px 20px 0 0', overflow: 'hidden', display: 'flex', flexDirection: 'column',
+      }}>
+        <div style={{ padding: '20px 16px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${theme.border}` }}>
+          <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 16, fontWeight: 600, color: theme.text }}>Edit Address</div>
+          <div onClick={onClose} style={{ cursor: 'pointer' }}><Icons.X size={20} color={theme.text} /></div>
+        </div>
+        <div style={{ overflowY: 'auto', flex: 1, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {[
+            { label: 'Full Name', value: name, set: setName },
+            { label: 'Phone Number', value: phone, set: setPhone },
+            { label: 'Address Line', value: address, set: setAddress },
+            { label: 'City', value: city, set: setCity },
+            { label: 'Pincode', value: pincode, set: setPincode },
+          ].map(field => (
+            <div key={field.label}>
+              <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 11, fontWeight: 600, color: theme.textSecondary, marginBottom: 4 }}>{field.label}</div>
+              <input value={field.value} onChange={e => field.set(e.target.value)} style={{
+                width: '100%', padding: '10px 14px', border: `1px solid ${theme.border}`,
+                borderRadius: 10, fontSize: 13, fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                outline: 'none', backgroundColor: theme.inputBg, color: theme.text, boxSizing: 'border-box',
+              }} />
+            </div>
+          ))}
+          <button onClick={onClose} className="btn-press btn-ripple" style={{
+            width: '100%', padding: '12px 0', border: 'none', borderRadius: 12,
+            backgroundColor: theme.text, color: theme.bg, fontSize: 13, fontWeight: 600,
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif', cursor: 'pointer', marginTop: 4,
+          }}>Save Address</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ─── CSS KEYFRAME ANIMATIONS ────────────────────────────────────────────────
 const premiumStyles = `
   @keyframes shimmer {
@@ -2677,6 +2837,20 @@ const premiumStyles = `
     opacity: 0;
     animation: staggerFadeIn 0.4s ease forwards;
   }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+  @keyframes scaleIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .animate-scale-in {
+    animation: scaleIn 0.3s ease forwards;
+  }
+  .animate-pulse {
+    animation: pulse 2s ease-in-out infinite;
+  }
 `
 
 // ─── MAIN COMPONENT ────────────────────────────────────────────────────────
@@ -2694,6 +2868,8 @@ export default function Home() {
   const [showReviews, setShowReviews] = useState(false)
   const [showSizeGuide, setShowSizeGuide] = useState(false)
   const [showFilterModal, setShowFilterModal] = useState<'filter' | 'sort' | null>(null)
+  const [showImageZoom, setShowImageZoom] = useState(false)
+  const [showAddressEdit, setShowAddressEdit] = useState(false)
 
   const theme = darkMode ? {
     bg: '#111111', cardBg: '#1A1A1A', text: '#FFFFFF', textSecondary: '#AAAAAA',
@@ -2778,9 +2954,25 @@ export default function Home() {
     setCart(prev => prev.filter((_, i) => i !== idx))
   }, [])
 
+  const [couponApplied, setCouponApplied] = useState('')
+  const [couponDiscount, setCouponDiscount] = useState(0)
+
   const applyCoupon = useCallback((code: string) => {
-    if (code.trim()) {
-      showToast('Coupon Applied', 'success')
+    const upperCode = code.trim().toUpperCase()
+    if (upperCode === 'ZARA10') {
+      setCouponDiscount(10)
+      setCouponApplied(upperCode)
+      showToast('Coupon ZARA10 applied! 10% off', 'success')
+    } else if (upperCode === 'FIRST50') {
+      setCouponDiscount(50)
+      setCouponApplied(upperCode)
+      showToast('Coupon FIRST50 applied! ₹50 off', 'success')
+    } else if (upperCode === 'FASHION20') {
+      setCouponDiscount(20)
+      setCouponApplied(upperCode)
+      showToast('Coupon FASHION20 applied! 20% off', 'success')
+    } else if (upperCode) {
+      showToast('Invalid coupon code', 'error')
     }
   }, [showToast])
 
@@ -2813,10 +3005,10 @@ export default function Home() {
       case 'search': return <SearchScreen onNavigate={navigateTo} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} />
       case 'listing': return <ListingScreen onSelectProduct={handleSelectProduct} onBack={goBack} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} showFilterModal={showFilterModal} setShowFilterModal={setShowFilterModal} />
       case 'detail': return selectedProduct ? (
-        <ProductDetailScreen product={selectedProduct} onBack={goBack} onAddToCart={(p, c, s) => { addToCart(p, c, s) }} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} onShowReviews={() => setShowReviews(true)} onShowSizeGuide={() => setShowSizeGuide(true)} onShare={() => showToast('Link copied to clipboard!', 'info')} />
+        <ProductDetailScreen product={selectedProduct} onBack={goBack} onAddToCart={(p, c, s) => { addToCart(p, c, s) }} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} onShowReviews={() => setShowReviews(true)} onShowSizeGuide={() => setShowSizeGuide(true)} onShare={() => showToast('Link copied to clipboard!', 'info')} onShowImageZoom={() => setShowImageZoom(true)} />
       ) : null
-      case 'cart': return <CartScreen cart={cart} onUpdateQty={updateCartQty} onRemove={removeFromCart} onNavigate={navigateTo} onApplyCoupon={applyCoupon} theme={theme} />
-      case 'checkout': return <CheckoutScreen onNavigate={navigateTo} onBack={goBack} cart={cart} theme={theme} />
+      case 'cart': return <CartScreen cart={cart} onUpdateQty={updateCartQty} onRemove={removeFromCart} onNavigate={navigateTo} onApplyCoupon={applyCoupon} theme={theme} couponApplied={couponApplied} couponDiscount={couponDiscount} />
+      case 'checkout': return <CheckoutScreen onNavigate={navigateTo} onBack={goBack} cart={cart} theme={theme} onEditAddress={() => setShowAddressEdit(true)} />
       case 'payment': return <PaymentScreen onNavigate={navigateTo} onBack={goBack} total={cartTotal} theme={theme} />
       case 'success': return <OrderSuccessScreen onNavigate={navigateTo} theme={theme} />
       case 'profile': return <ProfileScreen onNavigate={handleNav} theme={theme} darkMode={darkMode} setDarkMode={setDarkMode} />
@@ -2925,6 +3117,16 @@ export default function Home() {
           {/* Size Guide Overlay */}
           {showSizeGuide && (
             <SizeGuideOverlay theme={theme} onClose={() => setShowSizeGuide(false)} />
+          )}
+
+          {/* Image Zoom Modal */}
+          {showImageZoom && selectedProduct && (
+            <ImageZoomModal imageSrc={ASSET(selectedProduct.image)} productName={selectedProduct.name} theme={theme} onClose={() => setShowImageZoom(false)} />
+          )}
+
+          {/* Address Edit Modal */}
+          {showAddressEdit && (
+            <AddressEditModal theme={theme} onClose={() => setShowAddressEdit(false)} />
           )}
 
           {/* Home Indicator */}
