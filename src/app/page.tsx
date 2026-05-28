@@ -77,6 +77,22 @@ const ASSET = (name: string) => `/prototype/assets/${name}.png`
 
 const darkModeHelper = (theme: ThemeType, darkVal: string, lightVal: string) => theme.bg === '#111111' ? darkVal : lightVal
 
+// Store locations data for Store Locator
+const storeLocations = [
+  { name: 'ZARA Jubilee Hills', address: 'Road No. 10, Jubilee Hills', city: 'Hyderabad', distance: '2.3 km', open: true, timing: '10:00 AM - 9:30 PM' },
+  { name: 'ZARA Banjara Hills', address: 'Road No. 1, Banjara Hills', city: 'Hyderabad', distance: '4.1 km', open: true, timing: '10:00 AM - 9:30 PM' },
+  { name: 'ZARA HITEC City', address: 'Cyber Pearl Mall, HITEC City', city: 'Hyderabad', distance: '6.8 km', open: false, timing: '10:00 AM - 9:30 PM' },
+  { name: 'ZARA Gachibowli', address: 'Manjeera Mall, Gachibowli', city: 'Hyderabad', distance: '8.2 km', open: true, timing: '10:00 AM - 10:00 PM' },
+]
+
+// Social share platforms
+const sharePlatforms = [
+  { name: 'WhatsApp', icon: '\u{1F4AC}', color: '#25D366' },
+  { name: 'Instagram', icon: '\u{1F4F7}', color: '#E4405F' },
+  { name: 'Twitter', icon: '\u{1F426}', color: '#1DA1F2' },
+  { name: 'Copy Link', icon: '\u{1F517}', color: '#8B7355' },
+]
+
 // Promo banner messages for Home screen
 const promoBanners = [
   { text: 'Free Shipping on Orders Over ₹5,000', icon: '🚚', bg: 'linear-gradient(135deg, #1a1a2e, #2d2d44)' },
@@ -379,7 +395,7 @@ function SplashScreen({ theme }: { theme: ThemeType }) {
 }
 
 // ─── 2. HOME SCREEN ────────────────────────────────────────────────────────
-function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, theme, recentlyViewed, showNotifications, setShowNotifications }: {
+function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, theme, recentlyViewed, showNotifications, setShowNotifications, showToast }: {
   onNavigate: (s: string) => void
   onSelectProduct: (p: Product) => void
   wishlist: number[]
@@ -388,6 +404,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
   recentlyViewed: number[]
   showNotifications: boolean
   setShowNotifications: (v: boolean) => void
+  showToast: (message: string, type: 'success' | 'error' | 'info') => void
 }) {
   const trending = [products[0], products[1], products[6]]
   const recommended = [products[3], products[4], products[7]]
@@ -718,6 +735,18 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
             })}
           </div>
         </div>
+      </div>
+
+      {/* Chat Support FAB */}
+      <div onClick={() => showToast('Chat support coming soon!', 'info')} style={{
+        position: 'fixed', bottom: 90, right: 24,
+        width: 50, height: 50, borderRadius: 25,
+        background: 'linear-gradient(135deg, #CBB89D, #D9C6B0)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        boxShadow: '0 6px 20px rgba(203,184,157,0.4)',
+        cursor: 'pointer', zIndex: 90,
+      }}>
+        <Icons.MessageSquare size={22} color="#FFFFFF" />
       </div>
 
       {/* Notification Panel */}
@@ -1224,12 +1253,16 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
   const [selectedSize, setSelectedSize] = useState(product.sizes[1] || product.sizes[0])
   const [addedAnim, setAddedAnim] = useState(false)
   const [activeSlide, setActiveSlide] = useState(0)
+  const [qty, setQty] = useState(1)
   const isWished = wishlist.includes(product.id)
   const galleryRef = useRef<HTMLDivElement>(null)
 
   const handleAdd = () => {
-    onAddToCart(product, selectedColor, selectedSize)
+    for (let i = 0; i < qty; i++) {
+      onAddToCart(product, selectedColor, selectedSize)
+    }
     setAddedAnim(true)
+    setQty(1)
     setTimeout(() => setAddedAnim(false), 600)
   }
 
@@ -1485,9 +1518,24 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
         position: 'absolute', bottom: 0, left: 0, right: 0,
         padding: '12px 16px', backgroundColor: theme.bg,
         borderTop: `1px solid ${theme.border}`, zIndex: 100,
+        display: 'flex', gap: 12, alignItems: 'center',
       }}>
+        {/* Quantity Selector */}
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 8,
+          backgroundColor: theme.surface, borderRadius: 10, padding: '4px 8px',
+          border: `1px solid ${theme.border}`,
+        }}>
+          <div onClick={() => setQty(q => Math.max(1, q - 1))} style={{ cursor: 'pointer', padding: 4 }}>
+            <Icons.Minus size={14} color={theme.text} />
+          </div>
+          <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 14, fontWeight: 600, color: theme.text, minWidth: 20, textAlign: 'center' }}>{qty}</span>
+          <div onClick={() => setQty(q => q + 1)} style={{ cursor: 'pointer', padding: 4 }}>
+            <Icons.Plus size={14} color={theme.text} />
+          </div>
+        </div>
         <button onClick={handleAdd} className={`${addedAnim ? 'btn-pulse' : 'btn-shimmer btn-ripple'} btn-press`} style={{
-          width: '100%', padding: '15px 0', border: 'none', borderRadius: 12,
+          flex: 1, padding: '15px 0', border: 'none', borderRadius: 12,
           background: addedAnim ? 'linear-gradient(135deg, #22C55E, #16A34A)' : `linear-gradient(135deg, ${theme.text}, ${darkModeHelper(theme, '#444444', '#333333')})`,
           color: theme.bg, fontSize: 14, fontWeight: 700,
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
@@ -1767,9 +1815,10 @@ function CheckoutScreen({ onNavigate, onBack, cart, theme, onEditAddress }: {
   onNavigate: (s: string) => void; onBack: () => void; cart: CartItem[]; theme: ThemeType; onEditAddress: () => void
 }) {
   const [deliveryMethod, setDeliveryMethod] = useState('standard')
+  const [giftWrap, setGiftWrap] = useState(false)
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
   const delivery = deliveryMethod === 'express' ? 199 : 0
-  const total = subtotal + delivery
+  const total = subtotal + delivery + (giftWrap ? 99 : 0)
 
   const steps = ['Address', 'Delivery', 'Payment']
 
@@ -1880,6 +1929,34 @@ function CheckoutScreen({ onNavigate, onBack, cart, theme, onEditAddress }: {
               }}>{m.price}</span>
             </div>
           ))}
+        </div>
+
+        {/* Gift Wrapping */}
+        <div style={{
+          marginBottom: 20, padding: '14px 16px', backgroundColor: theme.surface, borderRadius: 12,
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+          border: `1px solid ${theme.border}`,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ fontSize: 20 }}>🎁</span>
+            <div>
+              <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 600, color: theme.text }}>Gift Wrapping</div>
+              <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, color: theme.textSecondary }}>Add premium gift wrap for ₹99</div>
+            </div>
+          </div>
+          <div onClick={() => setGiftWrap(!giftWrap)} style={{
+            width: 44, height: 24, borderRadius: 12,
+            backgroundColor: giftWrap ? theme.text : '#E0E0E0',
+            position: 'relative', transition: 'all 0.3s', cursor: 'pointer',
+          }}>
+            <div style={{
+              width: 20, height: 20, borderRadius: 10,
+              backgroundColor: '#FFF', position: 'absolute',
+              top: 2, left: giftWrap ? 22 : 2,
+              transition: 'all 0.3s',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+            }} />
+          </div>
         </div>
 
         {/* Order Summary */}
@@ -2187,13 +2264,14 @@ function OrderSuccessScreen({ onNavigate, theme }: { onNavigate: (s: string) => 
 }
 
 // ─── 10. PROFILE SCREEN ────────────────────────────────────────────────────
-function ProfileScreen({ onNavigate, theme, darkMode, setDarkMode }: { onNavigate: (s: string) => void; theme: ThemeType; darkMode: boolean; setDarkMode: (v: boolean) => void }) {
+function ProfileScreen({ onNavigate, theme, darkMode, setDarkMode, wishlistCount }: { onNavigate: (s: string) => void; theme: ThemeType; darkMode: boolean; setDarkMode: (v: boolean) => void; wishlistCount: number }) {
   const menuItems = [
     { label: 'My Orders', icon: Icons.Package, screen: 'orders' },
     { label: 'Wishlist', icon: Icons.Heart, screen: 'wishlist' },
-    { label: 'Saved Addresses', icon: Icons.MapPin, screen: 'home' },
+    { label: 'Store Locator', icon: Icons.MapPin, screen: 'stores' },
     { label: 'Settings', icon: Icons.Settings, screen: 'home' },
     { label: 'Help & Support', icon: Icons.HelpCircle, screen: 'home' },
+    { label: 'Refer & Earn', icon: Icons.Gift, screen: 'home' },
   ]
 
   return (
@@ -2244,6 +2322,32 @@ function ProfileScreen({ onNavigate, theme, darkMode, setDarkMode }: { onNavigat
         }}>
           <Icons.Gift size={12} color="#FFFFFF" />
           <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 9, fontWeight: 700, color: '#FFFFFF', letterSpacing: 1, textTransform: 'uppercase' }}>Gold Member</span>
+        </div>
+
+        {/* Profile Stats */}
+        <div style={{
+          display: 'flex', justifyContent: 'space-around', width: '100%', marginTop: 20,
+          padding: '14px 0', backgroundColor: darkModeHelper(theme, 'rgba(255,255,255,0.04)', 'rgba(203,184,157,0.08)'),
+          borderRadius: 14, border: `1px solid ${darkModeHelper(theme, 'rgba(255,255,255,0.06)', 'rgba(203,184,157,0.15)')}`,
+        }}>
+          {[
+            { label: 'Orders', value: '12', icon: Icons.Package },
+            { label: 'Wishlist', value: String(wishlistCount), icon: Icons.Heart },
+            { label: 'Points', value: '1,240', icon: Icons.Sparkles },
+          ].map((stat, i) => (
+            <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flex: 1, position: 'relative' }}>
+              {i > 0 && <div style={{ position: 'absolute', left: 0, top: 4, bottom: 4, width: 1, backgroundColor: theme.border }} />}
+              <div style={{
+                width: 32, height: 32, borderRadius: 10,
+                backgroundColor: darkModeHelper(theme, 'rgba(255,255,255,0.06)', 'rgba(203,184,157,0.12)'),
+                display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 2,
+              }}>
+                <stat.icon size={16} color="#CBB89D" />
+              </div>
+              <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 16, fontWeight: 700, color: theme.text }}>{stat.value}</span>
+              <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 9, color: theme.textSecondary, fontWeight: 500 }}>{stat.label}</span>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -2310,6 +2414,28 @@ function ProfileScreen({ onNavigate, theme, darkMode, setDarkMode }: { onNavigat
         </div>
       </div>
 
+      {/* Refer & Earn Banner */}
+      <div style={{ padding: '0 16px 8px' }}>
+        <div style={{
+          background: 'linear-gradient(135deg, #1a1a2e, #2d2d44)', borderRadius: 14, padding: '16px 18px',
+          display: 'flex', alignItems: 'center', gap: 14, position: 'relative', overflow: 'hidden',
+        }}>
+          <div style={{ position: 'absolute', right: -10, top: -10, fontSize: 50, opacity: 0.15 }}>🎁</div>
+          <div style={{
+            width: 42, height: 42, borderRadius: 12,
+            background: 'linear-gradient(135deg, #CBB89D, #D9C6B0)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+          }}>
+            <Icons.Gift size={20} color="#FFFFFF" />
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 13, fontWeight: 600, color: '#FFFFFF', marginBottom: 2 }}>Refer & Earn ₹500</div>
+            <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, color: 'rgba(255,255,255,0.6)' }}>Share with friends, earn rewards</div>
+          </div>
+          <Icons.ChevronRight size={18} color="#CBB89D" />
+        </div>
+      </div>
+
       {/* Logout */}
       <div style={{ padding: '24px 16px' }}>
         <button style={{
@@ -2326,12 +2452,13 @@ function ProfileScreen({ onNavigate, theme, darkMode, setDarkMode }: { onNavigat
 }
 
 // ─── 11. WISHLIST SCREEN ───────────────────────────────────────────────────
-function WishlistScreen({ onBack, onSelectProduct, wishlist, toggleWishlist, theme }: {
+function WishlistScreen({ onBack, onSelectProduct, wishlist, toggleWishlist, theme, onMoveToCart }: {
   onBack: () => void
   onSelectProduct: (p: Product) => void
   wishlist: number[]
   toggleWishlist: (id: number) => void
   theme: ThemeType
+  onMoveToCart: (p: Product) => void
 }) {
   const wishlisted = products.filter(p => wishlist.includes(p.id))
 
@@ -2435,6 +2562,12 @@ function WishlistScreen({ onBack, onSelectProduct, wishlist, toggleWishlist, the
                 )}
               </div>
               <RatingStars rating={p.rating} size={9} />
+              <button onClick={e => { e.stopPropagation(); onMoveToCart(p) }} style={{
+                width: '100%', padding: '6px 0', border: `1px solid ${theme.text}`, borderRadius: 8,
+                backgroundColor: 'transparent', color: theme.text, fontSize: 10, fontWeight: 600,
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif', cursor: 'pointer', marginTop: 6,
+                transition: 'all 0.2s',
+              }}>Add to Cart</button>
             </div>
           ))}
         </div>
@@ -3051,6 +3184,127 @@ function AddressEditModal({ theme, onClose }: { theme: ThemeType; onClose: () =>
   )
 }
 
+// ─── 13. STORE LOCATOR SCREEN ──────────────────────────────────────────────
+function StoreLocatorScreen({ onBack, theme }: { onBack: () => void; theme: ThemeType }) {
+  const [selectedStore, setSelectedStore] = useState<string | null>(null)
+  return (
+    <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 80 }}>
+      {/* Header */}
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
+        borderBottom: `1px solid ${theme.border}`, position: 'sticky', top: 0,
+        backgroundColor: theme.bg, zIndex: 50,
+      }}>
+        <div onClick={onBack} style={{ cursor: 'pointer' }}><Icons.ArrowLeft size={20} color={theme.text} /></div>
+        <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 16, fontWeight: 600, color: theme.text }}>Store Locator</div>
+      </div>
+
+      {/* Map Placeholder */}
+      <div style={{
+        margin: 16, height: 160, borderRadius: 14, overflow: 'hidden',
+        backgroundColor: darkModeHelper(theme, '#1A1A1A', '#E8E3DC'),
+        position: 'relative', border: `1px solid ${theme.border}`,
+      }}>
+        <div style={{
+          position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
+          alignItems: 'center', justifyContent: 'center', gap: 6,
+        }}>
+          <Icons.MapPin size={28} color="#CBB89D" />
+          <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, color: theme.textSecondary }}>4 stores near you</span>
+          <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, color: theme.textSecondary }}>Hyderabad, Telangana</span>
+        </div>
+        {/* Fake map grid lines */}
+        <div style={{ position: 'absolute', inset: 0, opacity: 0.1 }}>
+          {[...Array(8)].map((_, i) => (
+            <div key={`h${i}`} style={{ position: 'absolute', top: `${i * 12.5}%`, left: 0, right: 0, height: 1, backgroundColor: theme.text }} />
+          ))}
+          {[...Array(6)].map((_, i) => (
+            <div key={`v${i}`} style={{ position: 'absolute', left: `${i * 16.6}%`, top: 0, bottom: 0, width: 1, backgroundColor: theme.text }} />
+          ))}
+        </div>
+        {/* Store pins */}
+        {storeLocations.map((store, i) => (
+          <div key={i} style={{
+            position: 'absolute', top: `${20 + i * 18}%`, left: `${15 + i * 20}%`,
+            width: 12, height: 12, borderRadius: 6, backgroundColor: store.open ? '#22C55E' : '#E53E3E',
+            border: '2px solid #FFFFFF', boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
+          }} />
+        ))}
+      </div>
+
+      {/* Store List */}
+      <div style={{ padding: '0 16px' }}>
+        <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 14, fontWeight: 600, color: theme.text, marginBottom: 12 }}>Nearby Stores</div>
+        {storeLocations.map((store) => (
+          <div key={store.name} onClick={() => setSelectedStore(selectedStore === store.name ? null : store.name)} style={{
+            backgroundColor: theme.surface, borderRadius: 12, marginBottom: 10,
+            padding: 14, border: `1px solid ${selectedStore === store.name ? '#CBB89D' : theme.border}`,
+            transition: 'all 0.2s', cursor: 'pointer',
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: selectedStore === store.name ? 10 : 0 }}>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 13, fontWeight: 600, color: theme.text, marginBottom: 2 }}>{store.name}</div>
+                <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 11, color: theme.textSecondary }}>{store.address}, {store.city}</div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, fontWeight: 600, padding: '2px 8px', borderRadius: 4, backgroundColor: store.open ? 'rgba(34,197,94,0.1)' : 'rgba(229,62,62,0.1)', color: store.open ? '#22C55E' : '#E53E3E' }}>{store.open ? 'Open' : 'Closed'}</span>
+                <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, color: theme.textSecondary }}>{store.distance}</span>
+              </div>
+            </div>
+            {selectedStore === store.name && (
+              <div style={{ borderTop: `1px solid ${theme.border}`, paddingTop: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, color: theme.textSecondary }}>
+                  <span style={{ color: theme.text, fontWeight: 600 }}>Hours:</span> {store.timing}
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <div style={{ padding: '5px 12px', borderRadius: 8, backgroundColor: theme.text, color: theme.bg, fontSize: 10, fontWeight: 600, fontFamily: 'var(--font-poppins), Poppins, sans-serif', cursor: 'pointer' }}>Directions</div>
+                  <div style={{ padding: '5px 12px', borderRadius: 8, border: `1px solid ${theme.border}`, fontSize: 10, fontWeight: 600, fontFamily: 'var(--font-poppins), Poppins, sans-serif', color: theme.text, cursor: 'pointer' }}>Call</div>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ─── SOCIAL SHARE SHEET ─────────────────────────────────────────────────────
+function SocialShareSheet({ theme, onClose, showToast }: { theme: ThemeType; onClose: () => void; showToast: (message: string, type: 'success' | 'error' | 'info') => void }) {
+  return (
+    <div onClick={onClose} style={{
+      position: 'absolute', inset: 0, zIndex: 250,
+      backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'flex-end',
+    }}>
+      <div onClick={e => e.stopPropagation()} className="modal-slide-up" style={{
+        width: '100%', backgroundColor: theme.bg,
+        borderRadius: '20px 20px 0 0', padding: '20px 16px 32px',
+      }}>
+        <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 16, fontWeight: 600, color: theme.text, marginBottom: 16, textAlign: 'center' }}>Share via</div>
+        <div style={{ display: 'flex', justifyContent: 'space-around', marginBottom: 20 }}>
+          {sharePlatforms.map(p => (
+            <div key={p.name} onClick={() => { showToast(`Shared via ${p.name}!`, 'success'); onClose() }} style={{
+              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, cursor: 'pointer',
+            }}>
+              <div style={{
+                width: 52, height: 52, borderRadius: 14, backgroundColor: p.color + '18',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 24, border: `1px solid ${p.color}30`,
+              }}>{p.icon}</div>
+              <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, color: theme.textSecondary }}>{p.name}</span>
+            </div>
+          ))}
+        </div>
+        <button onClick={onClose} style={{
+          width: '100%', padding: '12px 0', border: `1px solid ${theme.border}`, borderRadius: 12,
+          backgroundColor: 'transparent', color: theme.text, fontSize: 13, fontWeight: 500,
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif', cursor: 'pointer',
+        }}>Cancel</button>
+      </div>
+    </div>
+  )
+}
+
 // ─── CSS KEYFRAME ANIMATIONS ────────────────────────────────────────────────
 const premiumStyles = `
   @keyframes shimmer {
@@ -3359,6 +3613,49 @@ const premiumStyles = `
   .btn-gradient-primary {
     background: linear-gradient(135deg, #111111 0%, #2a2a2a 50%, #111111 100%);
   }
+  /* Enhanced product card hover glow */
+  .listing-card-item:hover {
+    box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+  }
+  /* Profile stats counter animation */
+  @keyframes countUp {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .stat-value {
+    animation: countUp 0.4s ease forwards;
+  }
+  /* Store pin pulse */
+  @keyframes pinPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(34,197,94,0); }
+  }
+  /* Chat FAB breathing */
+  @keyframes fabBreathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  /* Gift wrap shimmer */
+  @keyframes giftShimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  .gift-wrap-active {
+    background-image: linear-gradient(90deg, rgba(203,184,157,0.08) 0%, rgba(203,184,157,0.15) 50%, rgba(203,184,157,0.08) 100%);
+    background-size: 200% 100%;
+    animation: giftShimmer 2s infinite linear;
+  }
+  /* Enhanced section dividers */
+  .section-divider-enhanced {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(203,184,157,0.5), transparent);
+    margin: 0 16px;
+  }
+  /* Wishlist add-to-cart button hover */
+  .wishlist-cart-btn:hover {
+    background-color: theme.text;
+    color: theme.bg;
+  }
 `
 
 // ─── MAIN COMPONENT ────────────────────────────────────────────────────────
@@ -3379,6 +3676,7 @@ export default function Home() {
   const [showImageZoom, setShowImageZoom] = useState(false)
   const [showAddressEdit, setShowAddressEdit] = useState(false)
   const [showWriteReview, setShowWriteReview] = useState(false)
+  const [showShareSheet, setShowShareSheet] = useState(false)
 
   const theme = darkMode ? {
     bg: '#111111', cardBg: '#1A1A1A', text: '#FFFFFF', textSecondary: '#AAAAAA',
@@ -3507,27 +3805,34 @@ export default function Home() {
     navigateTo('detail')
   }
 
+  const handleMoveToCart = useCallback((product: Product) => {
+    addToCart(product, product.colors[0], product.sizes[0])
+    toggleWishlist(product.id)
+    showToast('Moved to Cart', 'success')
+  }, [addToCart, toggleWishlist, showToast])
+
   const renderScreen = () => {
     switch (currentScreen) {
       case 'splash': return <SplashScreen theme={theme} />
-      case 'home': return <HomeScreen onNavigate={navigateTo} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} recentlyViewed={recentlyViewed} showNotifications={showNotifications} setShowNotifications={setShowNotifications} />
+      case 'home': return <HomeScreen onNavigate={navigateTo} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} recentlyViewed={recentlyViewed} showNotifications={showNotifications} setShowNotifications={setShowNotifications} showToast={showToast} />
       case 'search': return <SearchScreen onNavigate={navigateTo} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} showToast={showToast} />
       case 'listing': return <ListingScreen onSelectProduct={handleSelectProduct} onBack={goBack} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} showFilterModal={showFilterModal} setShowFilterModal={setShowFilterModal} />
       case 'detail': return selectedProduct ? (
-        <ProductDetailScreen product={selectedProduct} onBack={goBack} onAddToCart={(p, c, s) => { addToCart(p, c, s) }} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} onShowReviews={() => setShowReviews(true)} onShowSizeGuide={() => setShowSizeGuide(true)} onShare={() => showToast('Link copied to clipboard!', 'info')} onShowImageZoom={() => setShowImageZoom(true)} />
+        <ProductDetailScreen product={selectedProduct} onBack={goBack} onAddToCart={(p, c, s) => { addToCart(p, c, s) }} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} onShowReviews={() => setShowReviews(true)} onShowSizeGuide={() => setShowSizeGuide(true)} onShare={() => setShowShareSheet(true)} onShowImageZoom={() => setShowImageZoom(true)} />
       ) : null
       case 'cart': return <CartScreen cart={cart} onUpdateQty={updateCartQty} onRemove={removeFromCart} onNavigate={navigateTo} onApplyCoupon={applyCoupon} theme={theme} couponApplied={couponApplied} couponDiscount={couponDiscount} />
       case 'checkout': return <CheckoutScreen onNavigate={navigateTo} onBack={goBack} cart={cart} theme={theme} onEditAddress={() => setShowAddressEdit(true)} />
       case 'payment': return <PaymentScreen onNavigate={navigateTo} onBack={goBack} total={cartTotal} theme={theme} />
       case 'success': return <OrderSuccessScreen onNavigate={navigateTo} theme={theme} />
-      case 'profile': return <ProfileScreen onNavigate={handleNav} theme={theme} darkMode={darkMode} setDarkMode={setDarkMode} />
-      case 'wishlist': return <WishlistScreen onBack={goBack} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} />
+      case 'profile': return <ProfileScreen onNavigate={handleNav} theme={theme} darkMode={darkMode} setDarkMode={setDarkMode} wishlistCount={wishlist.length} />
+      case 'wishlist': return <WishlistScreen onBack={goBack} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} onMoveToCart={handleMoveToCart} />
       case 'orders': return <OrderHistoryScreen onBack={goBack} theme={theme} />
+      case 'stores': return <StoreLocatorScreen onBack={goBack} theme={theme} />
       default: return <SplashScreen theme={theme} />
     }
   }
 
-  const showBottomNav = ['home', 'search', 'cart', 'profile', 'listing', 'wishlist'].includes(currentScreen)
+  const showBottomNav = ['home', 'search', 'cart', 'profile', 'listing', 'wishlist', 'stores'].includes(currentScreen)
 
   return (
     <>
@@ -3648,6 +3953,9 @@ export default function Home() {
           {showWriteReview && selectedProduct && (
             <WriteReviewModal product={selectedProduct} theme={theme} onClose={() => setShowWriteReview(false)} onSubmit={(data) => { showToast(`Review submitted! ${data.rating} stars`, 'success') }} />
           )}
+
+          {/* Social Share Sheet */}
+          {showShareSheet && <SocialShareSheet theme={theme} onClose={() => setShowShareSheet(false)} showToast={showToast} />}
 
           {/* Home Indicator */}
           <div style={{
