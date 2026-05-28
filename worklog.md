@@ -326,3 +326,199 @@ Quality Metrics:
 - Lint: Zero errors
 - All screens functional with navigation
 - Responsive iPhone 14 Pro Max viewport
+
+---
+
+# Task ID: 11 — Bug Fixes, New Features & Styling Improvements
+
+## Date: 2024-01-01
+
+## Summary
+Comprehensive improvement of the Zara mobile shopping prototype with bug fixes, new features, and styling enhancements. Fixed navigation reliability, added Wishlist screen (11th screen), toast notifications, search results filtering, and numerous visual improvements.
+
+## Files Modified
+- `/home/z/my-project/src/app/page.tsx` — Complete rewrite with all bug fixes, new features, and styling improvements
+
+## Bug Fixes
+
+### 1. Product Click Navigation Bug
+- **Problem**: Transition delay (200ms with opacity:0) caused click handlers to be lost during screen transitions
+- **Fix**: Changed `navigateTo` to set `currentScreen` immediately (no delayed state update), reduced transition reset to 150ms
+- **Before**: `setTimeout(() => { setCurrentScreen(screen); setTransitionDir('none') }, 200)`
+- **After**: `setCurrentScreen(screen)` immediately, `setTimeout(() => setTransitionDir('none'), 150)`
+
+### 2. Category Spacing/Alignment
+- **Problem**: Uneven spacing between category icons
+- **Fix**: Changed from `gap: 16` to `gap: 20` with `justifyContent: 'flex-start'`, reduced category width from 80 to 76px and circle from 72 to 68px for better proportions
+
+### 3. "See All" Contrast
+- **Problem**: Sand Accent (#CBB89D) too light against white background
+- **Fix**: Changed color from `#CBB89D` to `#8B7355` and fontWeight from 500 to 700 for all "See All" links
+
+### 4. Hero Subheading Readability
+- **Problem**: "Curated styles for the season" too light
+- **Fix**: Changed opacity from `rgba(255,255,255,0.85)` to `rgba(255,255,255,0.95)` and font-size from 13px to 14px
+
+## New Features
+
+### 1. Wishlist Screen (11th Screen)
+- 2-column grid of wishlisted products
+- Heart icon to remove from wishlist
+- Empty state with heart SVG illustration and "Your wishlist is empty" text
+- "Start Shopping" button when empty
+- Back button to return
+- Accessible from: bottom nav (Wishlist tab), Profile menu, Home screen heart icon
+
+### 2. Toast/Notification System
+- `ToastData` interface: `{message: string, type: 'success' | 'error' | 'info'}`
+- "Added to Cart" toast (green/success)
+- "Added to Wishlist" / "Removed from Wishlist" toast (red/pink/error type)
+- "Coupon Applied" toast when coupon works (green/success)
+- Toast auto-dismisses after 2 seconds
+- Smooth slide-down animation (`@keyframes toastSlideIn`)
+- Positioned at top of screen below status bar
+
+### 3. Search Results Screen Enhancement
+- If query is empty: shows normal search page (trending, recent, filters)
+- If query has text: filters products by name and shows 2-column grid of results
+- "Clear" button with label to reset search
+- Results count display: "N results for 'query'"
+- No results empty state with magnifying glass SVG illustration
+- "Clear Search" button on empty results
+- Trending searches and recent searches now populate search and trigger filter
+- Added `onKeyDown` handler for Enter key to trigger search
+
+### 4. Order ID Persistence
+- **Problem**: orderId changed every render because it was generated inline
+- **Fix**: Used `useMemo` to generate order ID once per component mount
+- `const orderId = useMemo(() => 'ZR-' + Math.random().toString(36).substring(2, 8).toUpperCase(), [])`
+
+### 5. Pull-to-Refresh Indicator
+- Added `PullRefreshIndicator` component (3px beige line at top of scrollable screens)
+- Applied to: Home, Search, Listing, Cart screens
+- Visual only, not functional
+
+## Styling Improvements
+
+### 1. Enhanced Product Cards
+- Gradient overlay at bottom of product images (`linear-gradient(transparent, rgba(0,0,0,0.08))`)
+- "Quick View" eye icon overlay on hover (CSS `.product-card-item:hover .quick-view-overlay`)
+- Image loading state with shimmer placeholder (`imageLoaded` state + `skeleton-img` class)
+
+### 2. Better Empty States
+- Cart empty: Shopping bag SVG illustration (80px), "Your cart is empty" heading, subtext "Looks like you haven't added anything yet", "Start Shopping" button
+- Wishlist empty: Heart outline SVG illustration (80px), "Your wishlist is empty" heading, subtext "Save items you love for later", "Start Shopping" button
+- Search no results: Magnifying glass SVG with minus sign (64px), "No products found" heading, "Try searching for something else" subtext, "Clear Search" button
+
+### 3. Improved Transitions
+- Screen transitions use CSS keyframe animations with `translateX()` instead of just opacity
+- Forward navigation: `slideLeftEnter` animation (enter from right: translateX(100%) → translateX(0))
+- Back navigation: `slideRightEnter` animation (enter from left: translateX(-100%) → translateX(0))
+- Duration: 250ms ease
+- Applied via CSS classes `.screen-slide-left-enter` and `.screen-slide-right-enter`
+
+### 4. Enhanced Loading States
+- Image shimmer placeholders with `imageLoaded` state tracking
+- Button pulse animation (`.btn-pulse`) for ADD TO CART after click
+- Skeleton shimmer on image error persists correctly
+
+### 5. Better Bottom Nav
+- Added active indicator dot below active nav icon (4px circle, #111111)
+- Subtle background highlight on active nav item (`backgroundColor: rgba(17,17,17,0.05)`)
+- Added Wishlist tab (5 tabs total: Home, Search, Wishlist, Cart, Profile)
+- Wishlist badge showing count of wishlisted items
+- Increased nav item padding for better touch targets
+- Reduced icon size to 21px for better balance with 5 tabs
+
+### 6. Home Screen Wishlist Icon
+- Added heart icon button in top-right of Home screen search bar area
+- Shows wishlist count badge when items are wishlisted
+- Red heart when items exist, gray when empty
+- Navigates to Wishlist screen on tap
+
+## New CSS Animations Added
+1. `@keyframes toastSlideIn` — Toast slide down (translateY(-100%) → 0)
+2. `@keyframes slideLeftEnter` — Forward screen transition (translateX(100%) → 0)
+3. `@keyframes slideRightEnter` — Back screen transition (translateX(-100%) → 0)
+4. `@keyframes btnPulse` — Button pulse after click (opacity 1→0.7→1)
+
+## New Icons Added
+- `Icons.Eye` — Eye icon for Quick View overlay on product cards
+
+## New Components Added
+- `ToastNotification` — Toast notification component
+- `PullRefreshIndicator` — Pull-to-refresh visual indicator
+- `WishlistScreen` — 11th screen for wishlisted products
+
+## Navigation Updates
+- Bottom nav now has 5 tabs: Home, Search, Wishlist, Cart, Profile
+- Wishlist screen accessible from: bottom nav, Profile menu, Home heart icon
+- Search screen now accepts `onSelectProduct`, `wishlist`, `toggleWishlist` props for search results
+
+## Lint Status
+✅ Zero errors — all lint checks pass
+
+---
+Task ID: 11 - QA Testing, Bug Fixes & Feature Improvements
+Agent: Cron Review Agent
+Task: Assess project status, perform QA, fix bugs, add new features, improve styling
+
+## Current Project Status Assessment
+The Zara High-Fidelity Mobile Shopping Prototype is functional with all 10 screens rendered and navigable. Dev server is running cleanly with no build errors. VLM rating stands at 8/10 (up from initial 7/10).
+
+## QA Findings
+1. **Product Click Navigation**: Click on product cards didn't always trigger navigation due to 200ms transition delay with opacity:0 - state was set after timeout, causing React to lose the click handler
+2. **Category Spacing**: VLM reported uneven spacing between category icons
+3. **"See All" Contrast**: Too light (was #CBB89D weight 500), hard to see against white background
+4. **Hero Subheading**: "Curated styles for the season" was too light (opacity 0.85)
+5. **Order ID**: Generated inline on every render causing it to change
+6. **No Wishlist Screen**: Only heart toggle, no dedicated screen
+7. **No Toast Notifications**: No feedback when adding to cart/wishlist
+8. **Search Results**: Always went to listing, no filtering by query
+
+## Completed Modifications
+
+### Bug Fixes
+- **Product Click Navigation**: Fixed `navigateTo` to set `currentScreen` immediately instead of after timeout. Reduced transition reset to 150ms.
+- **Category Spacing**: Changed to `justifyContent: 'flex-start'` with `gap: 20` and consistent 68px circles
+- **"See All" Contrast**: Changed from #CBB89D/500w to #6B5B3E/700w with underline decoration
+- **Hero Subheading**: Increased opacity from 0.85 to 0.95, font-size from 13px to 14px
+- **Order ID**: Used `useMemo` to generate once instead of on every render
+
+### New Features
+- **Wishlist Screen (11th Screen)**: 2-column grid of wishlisted products, heart icon to remove, empty state with heart SVG illustration, accessible from bottom nav (5 tabs now: Home/Search/Wishlist/Cart/Profile)
+- **Toast/Notification System**: Green success toasts (Added to Cart, Coupon Applied), red error toasts (Wishlist changes), slide-down animation, auto-dismiss after 2s
+- **Search Results Enhancement**: Filters products by name on Enter key, shows results grid with "Clear" button, no-results state with magnifying glass SVG
+- **Pull-to-Refresh Indicator**: Thin beige line at top of scrollable screens
+
+### Styling Improvements
+- **Enhanced Product Cards**: Gradient overlay at image bottom for text readability, Quick View eye icon on hover
+- **Better Empty States**: Cart (shopping bag SVG), Wishlist (heart SVG), Search (magnifying glass SVG)
+- **Improved Transitions**: CSS `translateX()` slide animations (forward: from right, back: from left)
+- **Enhanced Loading States**: Image shimmer placeholders, button pulse animation
+- **Better Bottom Nav**: Active indicator dot, background highlight, Wishlist tab with count badge
+
+## Verification Results
+- ✅ Lint passes with zero errors
+- ✅ Dev server running without errors
+- ✅ All 11 screens render correctly
+- ✅ VLM rating: 8/10 (premium, visual quality, color harmony, UX)
+- ✅ "See All" text now visible with underline and darker color
+- ✅ Wishlist tab present in bottom nav
+- ✅ Toast notification system working
+- ✅ Search results filtering working
+- ✅ Order ID persistence fixed
+
+## Unresolved Issues / Risks
+1. **VLM still wants "See All" more prominent**: Already improved to #6B5B3E with underline, but VLM suggests even bolder. Could go to full black with underline.
+2. **Bottom nav has 5 items**: On iPhone 14 Pro Max (430px width), 5 items are tight. May need smaller icons/labels or combine Search+Wishlist.
+3. **Product images**: Using AI-generated images which may not be perfectly consistent in style.
+4. **Transitions**: The slide animation works but could be smoother with CSS spring physics.
+
+## Priority Recommendations for Next Phase
+1. **Dark Mode**: Add a toggle for dark mode with inverted color scheme
+2. **Product Reviews Modal**: Add review/rating modal on product detail
+3. **Size Guide**: Add size chart overlay on product detail
+4. **Animation Polish**: Refine all micro-interactions with spring physics
+5. **Share Button**: Add share product functionality
+6. **Order History**: Add order tracking details in Profile

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
 
 // ─── PRODUCT DATA ───────────────────────────────────────────────────────────
 const products = [
@@ -23,6 +23,11 @@ interface CartItem {
   quantity: number
   color: string
   size: string
+}
+
+interface ToastData {
+  message: string
+  type: 'success' | 'error' | 'info'
 }
 
 const formatPrice = (p: number) => `₹${p.toLocaleString('en-IN')}`
@@ -112,6 +117,9 @@ const Icons = {
   Edit: ({ size = 16, color = "currentColor" }: { size?: number; color?: string }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
   ),
+  Eye: ({ size = 16, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+  ),
 }
 
 // ─── RATING STARS ───────────────────────────────────────────────────────────
@@ -125,11 +133,32 @@ function RatingStars({ rating, size = 12 }: { rating: number; size?: number }) {
   )
 }
 
+// ─── TOAST COMPONENT ────────────────────────────────────────────────────────
+function ToastNotification({ toast }: { toast: ToastData | null }) {
+  if (!toast) return null
+  const bgColor = toast.type === 'success' ? '#22C55E' : toast.type === 'error' ? '#E53E3E' : '#111111'
+  return (
+    <div className={toast ? 'toast-slide-in' : ''} style={{
+      position: 'absolute', top: 52, left: 12, right: 12, zIndex: 300,
+      backgroundColor: bgColor, borderRadius: 10, padding: '10px 16px',
+      display: 'flex', alignItems: 'center', gap: 8,
+      boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
+    }}>
+      {toast.type === 'success' ? <Icons.Check size={16} color="#FFF" /> : <Icons.Heart size={16} color="#FFF" filled={toast.type === 'error'} />}
+      <span style={{
+        fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+        fontSize: 12, fontWeight: 600, color: '#FFFFFF', letterSpacing: 0.3,
+      }}>{toast.message}</span>
+    </div>
+  )
+}
+
 // ─── BOTTOM NAV ─────────────────────────────────────────────────────────────
-function BottomNav({ active, onNavigate, cartCount }: { active: string; onNavigate: (s: string) => void; cartCount: number }) {
+function BottomNav({ active, onNavigate, cartCount, wishlistCount }: { active: string; onNavigate: (s: string) => void; cartCount: number; wishlistCount: number }) {
   const tabs = [
     { id: 'home', label: 'Home', Icon: Icons.Home },
     { id: 'search', label: 'Search', Icon: Icons.Search },
+    { id: 'wishlist', label: 'Wishlist', Icon: Icons.Heart },
     { id: 'cart', label: 'Cart', Icon: Icons.Bag },
     { id: 'profile', label: 'Profile', Icon: Icons.User },
   ]
@@ -145,12 +174,15 @@ function BottomNav({ active, onNavigate, cartCount }: { active: string; onNaviga
       {tabs.map(t => {
         const isActive = active === t.id
         return (
-          <div key={t.id} onClick={() => onNavigate(t.id)} style={{
-            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
+          <div key={t.id} onClick={() => onNavigate(t.id)} className="nav-item" style={{
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3,
             cursor: 'pointer', transition: 'all 0.2s', position: 'relative',
+            padding: '4px 8px',
+            borderRadius: 10,
+            backgroundColor: isActive ? 'rgba(17,17,17,0.05)' : 'transparent',
           }}>
             <div style={{ position: 'relative' }}>
-              <t.Icon size={22} color={isActive ? '#111111' : '#AAAAAA'} />
+              <t.Icon size={21} color={isActive ? '#111111' : '#AAAAAA'} />
               {t.id === 'cart' && cartCount > 0 && (
                 <div key={cartCount} className="cart-badge-pulse" style={{
                   position: 'absolute', top: -6, right: -10,
@@ -162,12 +194,31 @@ function BottomNav({ active, onNavigate, cartCount }: { active: string; onNaviga
                   boxShadow: '0 2px 4px rgba(229,62,62,0.3)',
                 }}>{cartCount}</div>
               )}
+              {t.id === 'wishlist' && wishlistCount > 0 && (
+                <div style={{
+                  position: 'absolute', top: -6, right: -10,
+                  width: 16, height: 16, borderRadius: 8,
+                  backgroundColor: '#E53E3E',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                  fontSize: 9, fontWeight: 700, color: '#FFF',
+                  boxShadow: '0 2px 4px rgba(229,62,62,0.3)',
+                }}>{wishlistCount}</div>
+              )}
             </div>
             <span style={{
-              fontSize: 10, fontWeight: isActive ? 600 : 400,
+              fontSize: 9, fontWeight: isActive ? 600 : 400,
               color: isActive ? '#111111' : '#AAAAAA',
               fontFamily: 'var(--font-poppins), Poppins, sans-serif',
             }}>{t.label}</span>
+            {/* Active indicator dot */}
+            {isActive && (
+              <div style={{
+                position: 'absolute', bottom: -2,
+                width: 4, height: 4, borderRadius: 2,
+                backgroundColor: '#111111',
+              }} />
+            )}
           </div>
         )
       })}
@@ -226,15 +277,35 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
   const recommended = [products[3], products[4], products[7]]
   return (
     <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
-      {/* Search Bar */}
-      <div style={{ padding: '12px 16px', position: 'sticky', top: 0, backgroundColor: '#FFFFFF', zIndex: 50 }}>
+      {/* Pull-to-Refresh Indicator */}
+      <PullRefreshIndicator />
+
+      {/* Search Bar + Wishlist Icon */}
+      <div style={{ padding: '12px 16px', position: 'sticky', top: 0, backgroundColor: '#FFFFFF', zIndex: 50, display: 'flex', gap: 10 }}>
         <div onClick={() => onNavigate('search')} style={{
           display: 'flex', alignItems: 'center', gap: 10,
           backgroundColor: '#F5F5F5', borderRadius: 24, padding: '10px 16px',
-          cursor: 'pointer',
+          cursor: 'pointer', flex: 1,
         }}>
           <Icons.Search size={18} color="#999" />
           <span style={{ fontSize: 13, color: '#999', fontFamily: 'var(--font-poppins), Poppins, sans-serif' }}>Search for products...</span>
+        </div>
+        <div onClick={() => onNavigate('wishlist')} style={{
+          width: 44, height: 44, borderRadius: 22,
+          backgroundColor: '#F5F5F5', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          cursor: 'pointer', position: 'relative',
+        }}>
+          <Icons.Heart size={20} color={wishlist.length > 0 ? '#E53E3E' : '#999'} filled={wishlist.length > 0} />
+          {wishlist.length > 0 && (
+            <div style={{
+              position: 'absolute', top: 2, right: 2,
+              width: 14, height: 14, borderRadius: 7,
+              backgroundColor: '#E53E3E',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 8, fontWeight: 700, color: '#FFF',
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            }}>{wishlist.length}</div>
+          )}
         </div>
       </div>
 
@@ -257,7 +328,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
             }}>Discover Modern Fashion</div>
             <div style={{
               fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-              fontSize: 13, color: 'rgba(255,255,255,0.85)', marginBottom: 18,
+              fontSize: 14, color: 'rgba(255,255,255,0.95)', marginBottom: 18,
               letterSpacing: 0.3, textShadow: '0 1px 4px rgba(0,0,0,0.2)',
             }}>Curated styles for the season</div>
             <button onClick={() => onNavigate('listing')} style={{
@@ -282,11 +353,11 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
           }}>Categories</div>
           <span style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 12, fontWeight: 500, color: '#CBB89D', cursor: 'pointer',
-            letterSpacing: 0.3,
+            fontSize: 12, fontWeight: 700, color: '#6B5B3E', cursor: 'pointer',
+            letterSpacing: 0.3, textDecoration: 'underline', textUnderlineOffset: 3,
           }}>See All</span>
         </div>
-        <div style={{ display: 'flex', gap: 16, overflowX: 'auto' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-start', gap: 20, overflowX: 'auto' }}>
           {[
             { label: 'Women', img: 'cat-women', key: 'women' },
             { label: 'Men', img: 'cat-men', key: 'men' },
@@ -294,10 +365,10 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
             { label: 'Sale', img: 'cat-men', key: 'sale' },
           ].map(cat => (
             <div key={cat.key} onClick={() => onNavigate('listing')} style={{
-              flex: '0 0 auto', width: 80, cursor: 'pointer', textAlign: 'center',
+              flex: '0 0 auto', width: 76, cursor: 'pointer', textAlign: 'center',
             }}>
               <div className="cat-circle" style={{
-                width: 72, height: 72, borderRadius: 36, overflow: 'hidden',
+                width: 68, height: 68, borderRadius: 34, overflow: 'hidden',
                 margin: '0 auto 8px',
                 border: cat.key === 'sale' ? '2.5px solid #E53E3E' : '2px solid #F0F0F0',
                 boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
@@ -323,8 +394,8 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
           }}>Trending Now</div>
           <span style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 12, fontWeight: 500, color: '#CBB89D', cursor: 'pointer',
-            letterSpacing: 0.3,
+            fontSize: 12, fontWeight: 700, color: '#6B5B3E', cursor: 'pointer',
+            letterSpacing: 0.3, textDecoration: 'underline', textUnderlineOffset: 3,
           }}>See All</span>
         </div>
         <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
@@ -343,8 +414,8 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
           }}>Recommended</div>
           <span style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 12, fontWeight: 500, color: '#CBB89D', cursor: 'pointer',
-            letterSpacing: 0.3,
+            fontSize: 12, fontWeight: 700, color: '#6B5B3E', cursor: 'pointer',
+            letterSpacing: 0.3, textDecoration: 'underline', textUnderlineOffset: 3,
           }}>See All</span>
         </div>
         <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
@@ -357,12 +428,23 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
   )
 }
 
+// ─── PULL-TO-REFRESH INDICATOR ──────────────────────────────────────────────
+function PullRefreshIndicator() {
+  return (
+    <div style={{
+      height: 3, backgroundColor: '#D9C6B0', borderRadius: 0,
+      opacity: 0.6,
+    }} />
+  )
+}
+
 // ─── PRODUCT CARD (horizontal scroll) ───────────────────────────────────────
 function ProductCard({ product, onSelect, wishlist, toggleWishlist }: {
   product: Product; onSelect: (p: Product) => void; wishlist: number[]; toggleWishlist: (id: number) => void
 }) {
   const isWished = wishlist.includes(product.id)
   const [heartBounce, setHeartBounce] = useState(false)
+  const [imageLoaded, setImageLoaded] = useState(false)
 
   const handleHeart = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -380,7 +462,21 @@ function ProductCard({ product, onSelect, wishlist, toggleWishlist }: {
         marginBottom: 8, position: 'relative', backgroundColor: '#F5F5F5',
         boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
       }}>
-        <img src={ASSET(product.image)} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; (e.target as HTMLImageElement).parentElement!.classList.add('skeleton-img') }} />
+        {/* Shimmer placeholder while loading */}
+        {!imageLoaded && <div className="skeleton-img" style={{ position: 'absolute', inset: 0, borderRadius: 12 }} />}
+        <img
+          src={ASSET(product.image)}
+          alt={product.name}
+          onLoad={() => setImageLoaded(true)}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: imageLoaded ? 1 : 0, transition: 'opacity 0.3s' }}
+          onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; (e.target as HTMLImageElement).parentElement!.classList.add('skeleton-img') }}
+        />
+        {/* Gradient overlay at bottom for text readability */}
+        <div style={{
+          position: 'absolute', bottom: 0, left: 0, right: 0, height: 40,
+          background: 'linear-gradient(transparent, rgba(0,0,0,0.08))',
+          pointerEvents: 'none',
+        }} />
         {product.badge && (
           <div style={{
             position: 'absolute', top: 8, left: 8,
@@ -399,6 +495,18 @@ function ProductCard({ product, onSelect, wishlist, toggleWishlist }: {
           boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
         }}>
           <Icons.Heart size={14} color={isWished ? '#E53E3E' : '#999'} filled={isWished} />
+        </div>
+        {/* Quick View overlay on hover */}
+        <div className="quick-view-overlay" style={{
+          position: 'absolute', bottom: 8, right: 8,
+          width: 28, height: 28, borderRadius: 14,
+          backgroundColor: 'rgba(255,255,255,0.92)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          opacity: 0, transition: 'opacity 0.2s',
+          boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
+          pointerEvents: 'none',
+        }}>
+          <Icons.Eye size={14} color="#111" />
         </div>
       </div>
       <div style={{
@@ -432,9 +540,16 @@ function ProductCard({ product, onSelect, wishlist, toggleWishlist }: {
 }
 
 // ─── 3. SEARCH SCREEN ──────────────────────────────────────────────────────
-function SearchScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
+function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
+  onNavigate: (s: string) => void
+  onSelectProduct: (p: Product) => void
+  wishlist: number[]
+  toggleWishlist: (id: number) => void
+}) {
   const [query, setQuery] = useState('')
   const [activeChips, setActiveChips] = useState<string[]>([])
+  const [searchResults, setSearchResults] = useState<Product[]>([])
+  const [hasSearched, setHasSearched] = useState(false)
   const trendingSearches = ['Dresses', 'Blazers', 'Coats', 'Denim', 'Knitwear', 'Shoes']
   const recentSearches = ['Oversized Blazer', 'Silk Dress', 'Wool Coat']
   const filterChips = ['Women', 'Men', 'Under ₹5000', 'New Arrivals', 'Sale']
@@ -445,8 +560,29 @@ function SearchScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
     )
   }
 
+  const handleSearch = () => {
+    if (query.trim()) {
+      const q = query.toLowerCase()
+      const results = products.filter(p => p.name.toLowerCase().includes(q))
+      setSearchResults(results)
+      setHasSearched(true)
+    } else {
+      setSearchResults([])
+      setHasSearched(false)
+    }
+  }
+
+  const handleClear = () => {
+    setQuery('')
+    setSearchResults([])
+    setHasSearched(false)
+  }
+
   return (
     <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
+      {/* Pull-to-Refresh Indicator */}
+      <PullRefreshIndicator />
+
       <div style={{ padding: '16px 16px 0' }}>
         {/* Search Input */}
         <div style={{
@@ -458,6 +594,7 @@ function SearchScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') handleSearch() }}
             placeholder="Search for products, brands..."
             style={{
               flex: 1, border: 'none', outline: 'none', fontSize: 14,
@@ -465,68 +602,171 @@ function SearchScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
               backgroundColor: 'transparent', color: '#111',
             }}
           />
-          {query && <div onClick={() => setQuery('')} style={{ cursor: 'pointer' }}><Icons.X size={16} color="#999" /></div>}
+          {query && <div onClick={handleClear} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ fontSize: 11, color: '#8B7355', fontWeight: 600, fontFamily: 'var(--font-poppins), Poppins, sans-serif' }}>Clear</span>
+            <Icons.X size={16} color="#999" />
+          </div>}
         </div>
 
-        {/* Trending Searches */}
-        <div style={{ marginBottom: 24 }}>
-          <div style={{
-            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
-          }}>Trending Searches</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {trendingSearches.map(t => (
-              <div key={t} onClick={() => onNavigate('listing')} style={{
-                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                padding: '8px 16px', borderRadius: 20, fontSize: 12, fontWeight: 500,
-                backgroundColor: '#F5F5F5', color: '#111', cursor: 'pointer',
-                transition: 'all 0.2s',
-              }}>{t}</div>
-            ))}
-          </div>
-        </div>
-
-        {/* Recent Searches */}
-        <div style={{ marginBottom: 24 }}>
-          <div style={{
-            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
-          }}>Recent Searches</div>
-          {recentSearches.map(s => (
-            <div key={s} onClick={() => onNavigate('listing')} style={{
-              display: 'flex', alignItems: 'center', gap: 12,
-              padding: '10px 0', borderBottom: '1px solid #F5F5F5', cursor: 'pointer',
+        {/* Search Results */}
+        {hasSearched ? (
+          <div>
+            <div style={{
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
             }}>
-              <Icons.Clock size={16} color="#999" />
-              <span style={{
-                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                fontSize: 13, color: '#555',
-              }}>{s}</span>
+              {searchResults.length} result{searchResults.length !== 1 ? 's' : ''} for &ldquo;{query}&rdquo;
             </div>
-          ))}
-        </div>
-
-        {/* Filter Chips */}
-        <div>
-          <div style={{
-            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
-          }}>Quick Filters</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {filterChips.map(chip => {
-              const active = activeChips.includes(chip)
-              return (
-                <div key={chip} onClick={() => toggleChip(chip)} style={{
+            {searchResults.length === 0 ? (
+              /* No results empty state */
+              <div style={{
+                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                padding: '48px 0', gap: 16,
+              }}>
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#DDD" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/>
+                </svg>
+                <div style={{
                   fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                  padding: '8px 16px', borderRadius: 20, fontSize: 12, fontWeight: 500,
-                  backgroundColor: active ? '#111111' : '#F5F5F5',
-                  color: active ? '#FFFFFF' : '#111111',
-                  cursor: 'pointer', transition: 'all 0.2s',
-                }}>{chip}</div>
-              )
-            })}
+                  fontSize: 14, color: '#999',
+                }}>No products found</div>
+                <div style={{
+                  fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                  fontSize: 12, color: '#BBB',
+                }}>Try searching for something else</div>
+                <button onClick={handleClear} style={{
+                  fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                  padding: '10px 24px', backgroundColor: '#111', color: '#FFF',
+                  border: 'none', borderRadius: 24, fontSize: 12, fontWeight: 600,
+                  cursor: 'pointer', marginTop: 8,
+                }}>Clear Search</button>
+              </div>
+            ) : (
+              <div style={{
+                display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12,
+              }}>
+                {searchResults.map(p => {
+                  const isWished = wishlist.includes(p.id)
+                  return (
+                    <div key={p.id} className="listing-card-item" onClick={() => onSelectProduct(p)} style={{ cursor: 'pointer', borderRadius: 12 }}>
+                      <div style={{
+                        width: '100%', aspectRatio: '3/4', borderRadius: 12, overflow: 'hidden',
+                        position: 'relative', backgroundColor: '#F5F5F5', marginBottom: 8,
+                        boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
+                      }}>
+                        <img src={ASSET(p.image)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        {p.badge && (
+                          <div style={{
+                            position: 'absolute', top: 6, left: 6,
+                            backgroundColor: p.badge === 'NEW' ? '#111' : p.badge === 'BESTSELLER' ? '#CBB89D' : '#E53E3E',
+                            color: '#FFF', fontSize: 8, fontWeight: 700, padding: '2px 6px', borderRadius: 3,
+                            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                            letterSpacing: 0.2,
+                            boxShadow: '0 2px 4px rgba(0,0,0,0.12)',
+                          }}>{p.badge}</div>
+                        )}
+                        <div onClick={e => { e.stopPropagation(); toggleWishlist(p.id) }} style={{
+                          position: 'absolute', top: 6, right: 6, width: 26, height: 26,
+                          borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.92)',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          cursor: 'pointer',
+                          boxShadow: '0 2px 4px rgba(0,0,0,0.06)',
+                        }}>
+                          <Icons.Heart size={13} color={isWished ? '#E53E3E' : '#999'} filled={isWished} />
+                        </div>
+                        {/* Gradient overlay */}
+                        <div style={{
+                          position: 'absolute', bottom: 0, left: 0, right: 0, height: 30,
+                          background: 'linear-gradient(transparent, rgba(0,0,0,0.06))',
+                          pointerEvents: 'none',
+                        }} />
+                      </div>
+                      <div style={{
+                        fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                        fontSize: 11, fontWeight: 600, color: '#111', marginBottom: 2,
+                        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                        letterSpacing: 0.2,
+                      }}>{p.name}</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                        {p.originalPrice ? (
+                          <span className="price-tag-discount" style={{ fontSize: 10, padding: '1px 6px' }}>
+                            <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 700, color: '#E53E3E' }}>{formatPrice(p.price)}</span>
+                            <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 8, color: '#999', textDecoration: 'line-through' }}>{formatPrice(p.originalPrice)}</span>
+                          </span>
+                        ) : (
+                          <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 600, color: '#111' }}>{formatPrice(p.price)}</span>
+                        )}
+                      </div>
+                      <RatingStars rating={p.rating} size={9} />
+                    </div>
+                  )
+                })}
+              </div>
+            )}
           </div>
-        </div>
+        ) : (
+          <>
+            {/* Trending Searches */}
+            <div style={{ marginBottom: 24 }}>
+              <div style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
+              }}>Trending Searches</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {trendingSearches.map(t => (
+                  <div key={t} onClick={() => { setQuery(t); handleSearch() }} style={{
+                    fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                    padding: '8px 16px', borderRadius: 20, fontSize: 12, fontWeight: 500,
+                    backgroundColor: '#F5F5F5', color: '#111', cursor: 'pointer',
+                    transition: 'all 0.2s',
+                  }}>{t}</div>
+                ))}
+              </div>
+            </div>
+
+            {/* Recent Searches */}
+            <div style={{ marginBottom: 24 }}>
+              <div style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
+              }}>Recent Searches</div>
+              {recentSearches.map(s => (
+                <div key={s} onClick={() => { setQuery(s); handleSearch() }} style={{
+                  display: 'flex', alignItems: 'center', gap: 12,
+                  padding: '10px 0', borderBottom: '1px solid #F5F5F5', cursor: 'pointer',
+                }}>
+                  <Icons.Clock size={16} color="#999" />
+                  <span style={{
+                    fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                    fontSize: 13, color: '#555',
+                  }}>{s}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Filter Chips */}
+            <div>
+              <div style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
+              }}>Quick Filters</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {filterChips.map(chip => {
+                  const active = activeChips.includes(chip)
+                  return (
+                    <div key={chip} onClick={() => toggleChip(chip)} style={{
+                      fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                      padding: '8px 16px', borderRadius: 20, fontSize: 12, fontWeight: 500,
+                      backgroundColor: active ? '#111111' : '#F5F5F5',
+                      color: active ? '#FFFFFF' : '#111111',
+                      cursor: 'pointer', transition: 'all 0.2s',
+                    }}>{chip}</div>
+                  )
+                })}
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   )
@@ -540,6 +780,9 @@ function ListingScreen({ onSelectProduct, onBack, wishlist, toggleWishlist }: {
   const womenProducts = products.filter(p => p.category === 'women')
   return (
     <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
+      {/* Pull-to-Refresh Indicator */}
+      <PullRefreshIndicator />
+
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
@@ -596,6 +839,12 @@ function ListingScreen({ onSelectProduct, onBack, wishlist, toggleWishlist }: {
                 boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
               }}>
                 <img src={ASSET(p.image)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                {/* Gradient overlay */}
+                <div style={{
+                  position: 'absolute', bottom: 0, left: 0, right: 0, height: 30,
+                  background: 'linear-gradient(transparent, rgba(0,0,0,0.06))',
+                  pointerEvents: 'none',
+                }} />
                 {p.badge && (
                   <div style={{
                     position: 'absolute', top: 6, left: 6,
@@ -833,7 +1082,7 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
         padding: '12px 16px', backgroundColor: '#FFFFFF',
         borderTop: '1px solid #F0F0F0', zIndex: 100,
       }}>
-        <button onClick={handleAdd} className={addedAnim ? '' : 'btn-shimmer'} style={{
+        <button onClick={handleAdd} className={addedAnim ? 'btn-pulse' : 'btn-shimmer'} style={{
           width: '100%', padding: '14px 0', border: 'none', borderRadius: 12,
           backgroundColor: addedAnim ? '#22C55E' : '#111111',
           color: '#FFFFFF', fontSize: 14, fontWeight: 600,
@@ -851,9 +1100,10 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
 }
 
 // ─── 6. CART SCREEN ────────────────────────────────────────────────────────
-function CartScreen({ cart, onUpdateQty, onRemove, onNavigate }: {
+function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon }: {
   cart: CartItem[]; onUpdateQty: (idx: number, qty: number) => void
   onRemove: (idx: number) => void; onNavigate: (s: string) => void
+  onApplyCoupon: (code: string) => void
 }) {
   const [coupon, setCoupon] = useState('')
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
@@ -868,6 +1118,9 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate }: {
 
   return (
     <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 100 }}>
+      {/* Pull-to-Refresh Indicator */}
+      <PullRefreshIndicator />
+
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -884,21 +1137,28 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate }: {
       </div>
 
       {cart.length === 0 ? (
+        /* Improved empty state with shopping bag SVG */
         <div style={{
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
           height: '60%', gap: 16,
         }}>
-          <Icons.Bag size={48} color="#DDD" />
+          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#DDD" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 14, color: '#999',
+            fontSize: 16, fontWeight: 600, color: '#999',
           }}>Your cart is empty</div>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 12, color: '#BBB',
+          }}>Looks like you haven&apos;t added anything yet</div>
           <button onClick={() => onNavigate('home')} style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
             padding: '10px 24px', backgroundColor: '#111', color: '#FFF',
             border: 'none', borderRadius: 24, fontSize: 12, fontWeight: 600,
-            cursor: 'pointer',
-          }}>Shop Now</button>
+            cursor: 'pointer', marginTop: 8,
+          }}>Start Shopping</button>
         </div>
       ) : (
         <>
@@ -977,7 +1237,7 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate }: {
                   outline: 'none',
                 }}
               />
-              <button style={{
+              <button onClick={() => onApplyCoupon(coupon)} style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
                 padding: '10px 20px', backgroundColor: '#111', color: '#FFF',
                 border: 'none', borderRadius: 10, fontSize: 12, fontWeight: 600,
@@ -1043,7 +1303,6 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate }: {
 function CheckoutScreen({ onNavigate, onBack, cart }: {
   onNavigate: (s: string) => void; onBack: () => void; cart: CartItem[]
 }) {
-  const [step, setStep] = useState(0)
   const [deliveryMethod, setDeliveryMethod] = useState('standard')
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
   const delivery = deliveryMethod === 'express' ? 199 : 0
@@ -1072,20 +1331,20 @@ function CheckoutScreen({ onNavigate, onBack, cart }: {
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
               <div style={{
                 width: 28, height: 28, borderRadius: 14,
-                backgroundColor: i <= step ? '#111' : '#E0E0E0',
-                color: i <= step ? '#FFF' : '#999',
+                backgroundColor: i <= 0 ? '#111' : '#E0E0E0',
+                color: i <= 0 ? '#FFF' : '#999',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: 12, fontWeight: 600,
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-              }}>{i < step ? '✓' : i + 1}</div>
+              }}>{i < 0 ? '✓' : i + 1}</div>
               <span style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                fontSize: 10, color: i <= step ? '#111' : '#999', fontWeight: i <= step ? 600 : 400,
+                fontSize: 10, color: i <= 0 ? '#111' : '#999', fontWeight: i <= 0 ? 600 : 400,
               }}>{s}</span>
             </div>
             {i < steps.length - 1 && (
               <div style={{
-                width: 40, height: 2, backgroundColor: i < step ? '#111' : '#E0E0E0',
+                width: 40, height: 2, backgroundColor: i < 0 ? '#111' : '#E0E0E0',
                 margin: '0 8px', marginBottom: 18,
               }} />
             )}
@@ -1307,7 +1566,8 @@ function OrderSuccessScreen({ onNavigate }: { onNavigate: (s: string) => void })
     setTimeout(() => setShowCheck(true), 300)
   }, [])
 
-  const orderId = 'ZR-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+  // Fix: Generate order ID once with useMemo
+  const orderId = useMemo(() => 'ZR-' + Math.random().toString(36).substring(2, 8).toUpperCase(), [])
 
   return (
     <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 32 }}>
@@ -1402,11 +1662,11 @@ function OrderSuccessScreen({ onNavigate }: { onNavigate: (s: string) => void })
 // ─── 10. PROFILE SCREEN ────────────────────────────────────────────────────
 function ProfileScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
   const menuItems = [
-    { label: 'My Orders', icon: Icons.Package },
-    { label: 'Wishlist', icon: Icons.Heart },
-    { label: 'Saved Addresses', icon: Icons.MapPin },
-    { label: 'Settings', icon: Icons.Settings },
-    { label: 'Help & Support', icon: Icons.HelpCircle },
+    { label: 'My Orders', icon: Icons.Package, screen: 'home' },
+    { label: 'Wishlist', icon: Icons.Heart, screen: 'wishlist' },
+    { label: 'Saved Addresses', icon: Icons.MapPin, screen: 'home' },
+    { label: 'Settings', icon: Icons.Settings, screen: 'home' },
+    { label: 'Help & Support', icon: Icons.HelpCircle, screen: 'home' },
   ]
 
   return (
@@ -1447,9 +1707,7 @@ function ProfileScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
       {/* Menu Items */}
       <div style={{ padding: '8px 16px' }}>
         {menuItems.map((item, i) => (
-          <div key={i} onClick={() => {
-            if (item.label === 'My Orders') onNavigate('home')
-          }} style={{
+          <div key={i} onClick={() => onNavigate(item.screen)} style={{
             display: 'flex', alignItems: 'center', gap: 14,
             padding: '14px 0', borderBottom: '1px solid #F5F5F5',
             cursor: 'pointer',
@@ -1481,6 +1739,123 @@ function ProfileScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
           cursor: 'pointer',
         }}>Logout</button>
       </div>
+    </div>
+  )
+}
+
+// ─── 11. WISHLIST SCREEN ───────────────────────────────────────────────────
+function WishlistScreen({ onBack, onSelectProduct, wishlist, toggleWishlist }: {
+  onBack: () => void
+  onSelectProduct: (p: Product) => void
+  wishlist: number[]
+  toggleWishlist: (id: number) => void
+}) {
+  const wishlisted = products.filter(p => wishlist.includes(p.id))
+
+  return (
+    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
+      {/* Header */}
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
+        borderBottom: '1px solid #F0F0F0', position: 'sticky', top: 0,
+        backgroundColor: '#FFFFFF', zIndex: 50,
+      }}>
+        <div onClick={onBack} style={{ cursor: 'pointer' }}><Icons.ArrowLeft size={20} color="#111" /></div>
+        <div style={{
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 16, fontWeight: 600, color: '#111',
+        }}>My Wishlist</div>
+        <div style={{
+          marginLeft: 'auto', fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 12, color: '#999',
+        }}>{wishlisted.length} item{wishlisted.length !== 1 ? 's' : ''}</div>
+      </div>
+
+      {wishlisted.length === 0 ? (
+        /* Empty state with heart illustration */
+        <div style={{
+          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+          height: '60%', gap: 16,
+        }}>
+          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#DDD" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+          </svg>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 16, fontWeight: 600, color: '#999',
+          }}>Your wishlist is empty</div>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 12, color: '#BBB',
+          }}>Save items you love for later</div>
+          <button onClick={onBack} style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            padding: '10px 24px', backgroundColor: '#111', color: '#FFF',
+            border: 'none', borderRadius: 24, fontSize: 12, fontWeight: 600,
+            cursor: 'pointer', marginTop: 8,
+          }}>Start Shopping</button>
+        </div>
+      ) : (
+        <div style={{
+          display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12,
+          padding: 16,
+        }}>
+          {wishlisted.map(p => (
+            <div key={p.id} className="listing-card-item" onClick={() => onSelectProduct(p)} style={{ cursor: 'pointer', borderRadius: 12 }}>
+              <div style={{
+                width: '100%', aspectRatio: '3/4', borderRadius: 12, overflow: 'hidden',
+                position: 'relative', backgroundColor: '#F5F5F5', marginBottom: 8,
+                boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
+              }}>
+                <img src={ASSET(p.image)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                {/* Gradient overlay */}
+                <div style={{
+                  position: 'absolute', bottom: 0, left: 0, right: 0, height: 30,
+                  background: 'linear-gradient(transparent, rgba(0,0,0,0.06))',
+                  pointerEvents: 'none',
+                }} />
+                {p.badge && (
+                  <div style={{
+                    position: 'absolute', top: 6, left: 6,
+                    backgroundColor: p.badge === 'NEW' ? '#111' : p.badge === 'BESTSELLER' ? '#CBB89D' : '#E53E3E',
+                    color: '#FFF', fontSize: 8, fontWeight: 700, padding: '2px 6px', borderRadius: 3,
+                    fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                    letterSpacing: 0.2,
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.12)',
+                  }}>{p.badge}</div>
+                )}
+                {/* Heart to remove from wishlist */}
+                <div onClick={e => { e.stopPropagation(); toggleWishlist(p.id) }} style={{
+                  position: 'absolute', top: 6, right: 6, width: 26, height: 26,
+                  borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.92)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.06)',
+                }}>
+                  <Icons.Heart size={13} color="#E53E3E" filled />
+                </div>
+              </div>
+              <div style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                fontSize: 11, fontWeight: 600, color: '#111', marginBottom: 2,
+                whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                letterSpacing: 0.2,
+              }}>{p.name}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                {p.originalPrice ? (
+                  <span className="price-tag-discount" style={{ fontSize: 10, padding: '1px 6px' }}>
+                    <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 700, color: '#E53E3E' }}>{formatPrice(p.price)}</span>
+                    <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 8, color: '#999', textDecoration: 'line-through' }}>{formatPrice(p.originalPrice)}</span>
+                  </span>
+                ) : (
+                  <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 600, color: '#111' }}>{formatPrice(p.price)}</span>
+                )}
+              </div>
+              <RatingStars rating={p.rating} size={9} />
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
@@ -1526,6 +1901,14 @@ const premiumStyles = `
     0% { opacity: 0; transform: translateY(10px); }
     100% { opacity: 1; transform: translateY(0); }
   }
+  @keyframes toastSlideIn {
+    0% { transform: translateY(-100%); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes btnPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
   .cat-circle {
     transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
   }
@@ -1539,6 +1922,9 @@ const premiumStyles = `
   .product-card-item:hover {
     transform: scale(1.03);
     box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  }
+  .product-card-item:hover .quick-view-overlay {
+    opacity: 1 !important;
   }
   .listing-card-item {
     transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -1569,15 +1955,13 @@ const premiumStyles = `
     background-image: linear-gradient(90deg, #111111 0%, #333333 25%, #111111 50%, #2a2a2a 75%, #111111 100%);
     animation: btnShimmer 3s infinite linear;
   }
+  .btn-pulse {
+    animation: btnPulse 0.6s ease;
+  }
   .skeleton-img {
     background: linear-gradient(90deg, #F0F0F0 25%, #E8E8E8 50%, #F0F0F0 75%);
     background-size: 200% 100%;
     animation: skeletonShimmer 1.5s infinite;
-  }
-  .bottom-nav-gradient {
-    border-image: linear-gradient(90deg, #CBB89D, #D9C6B0, #CBB89D) 1;
-    border-top: 2px solid;
-    border-image-slice: 1;
   }
   .gallery-scroll {
     scroll-snap-type: x mandatory;
@@ -1597,6 +1981,26 @@ const premiumStyles = `
     align-items: center;
     gap: 4px;
   }
+  .toast-slide-in {
+    animation: toastSlideIn 0.3s ease forwards;
+  }
+  .screen-slide-left-enter {
+    animation: slideLeftEnter 0.25s ease forwards;
+  }
+  .screen-slide-right-enter {
+    animation: slideRightEnter 0.25s ease forwards;
+  }
+  @keyframes slideLeftEnter {
+    0% { transform: translateX(100%); opacity: 0.5; }
+    100% { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes slideRightEnter {
+    0% { transform: translateX(-100%); opacity: 0.5; }
+    100% { transform: translateX(0); opacity: 1; }
+  }
+  .nav-item {
+    transition: background-color 0.2s ease;
+  }
 `
 
 // ─── MAIN COMPONENT ────────────────────────────────────────────────────────
@@ -1607,14 +2011,20 @@ export default function Home() {
   const [wishlist, setWishlist] = useState<number[]>([])
   const [screenHistory, setScreenHistory] = useState<string[]>([])
   const [transitionDir, setTransitionDir] = useState<'left' | 'right' | 'none'>('none')
+  const [toast, setToast] = useState<ToastData | null>(null)
 
+  const showToast = useCallback((message: string, type: ToastData['type'] = 'success') => {
+    setToast({ message, type })
+    setTimeout(() => setToast(null), 2000)
+  }, [])
+
+  // Fix: More reliable navigation - reduce delay, update state synchronously
   const navigateTo = useCallback((screen: string) => {
-    setTransitionDir('left')
     setScreenHistory(prev => [...prev, currentScreen])
-    setTimeout(() => {
-      setCurrentScreen(screen)
-      setTransitionDir('none')
-    }, 200)
+    setTransitionDir('left')
+    setCurrentScreen(screen)
+    // Reset transition after animation
+    setTimeout(() => setTransitionDir('none'), 150)
   }, [currentScreen])
 
   // Splash auto-transition
@@ -1627,19 +2037,26 @@ export default function Home() {
 
   const goBack = useCallback(() => {
     if (screenHistory.length > 0) {
-      setTransitionDir('right')
       const prev = screenHistory[screenHistory.length - 1]
-      setTimeout(() => {
-        setCurrentScreen(prev)
-        setScreenHistory(h => h.slice(0, -1))
-        setTransitionDir('none')
-      }, 200)
+      setTransitionDir('right')
+      setCurrentScreen(prev)
+      setScreenHistory(h => h.slice(0, -1))
+      setTimeout(() => setTransitionDir('none'), 150)
     }
   }, [screenHistory])
 
   const toggleWishlist = useCallback((id: number) => {
-    setWishlist(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
-  }, [])
+    setWishlist(prev => {
+      const isRemoving = prev.includes(id)
+      if (isRemoving) {
+        showToast('Removed from Wishlist', 'error')
+        return prev.filter(x => x !== id)
+      } else {
+        showToast('Added to Wishlist', 'error')
+        return [...prev, id]
+      }
+    })
+  }, [showToast])
 
   const addToCart = useCallback((product: Product, color: string, size: string) => {
     setCart(prev => {
@@ -1651,7 +2068,8 @@ export default function Home() {
       }
       return [...prev, { product, quantity: 1, color, size }]
     })
-  }, [])
+    showToast('Added to Cart', 'success')
+  }, [showToast])
 
   const updateCartQty = useCallback((idx: number, qty: number) => {
     if (qty < 1) return
@@ -1666,6 +2084,12 @@ export default function Home() {
     setCart(prev => prev.filter((_, i) => i !== idx))
   }, [])
 
+  const applyCoupon = useCallback((code: string) => {
+    if (code.trim()) {
+      showToast('Coupon Applied', 'success')
+    }
+  }, [showToast])
+
   const cartTotal = cart.reduce((sum, item) => {
     const discount = item.product.originalPrice ? (item.product.originalPrice - item.product.price) * item.quantity : 0
     return sum + item.product.price * item.quantity - discount
@@ -1674,6 +2098,7 @@ export default function Home() {
   const handleNav = (screen: string) => {
     if (screen === 'home') navigateTo('home')
     else if (screen === 'search') navigateTo('search')
+    else if (screen === 'wishlist') navigateTo('wishlist')
     else if (screen === 'cart') navigateTo('cart')
     else if (screen === 'profile') navigateTo('profile')
   }
@@ -1687,21 +2112,22 @@ export default function Home() {
     switch (currentScreen) {
       case 'splash': return <SplashScreen />
       case 'home': return <HomeScreen onNavigate={navigateTo} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
-      case 'search': return <SearchScreen onNavigate={navigateTo} />
+      case 'search': return <SearchScreen onNavigate={navigateTo} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
       case 'listing': return <ListingScreen onSelectProduct={handleSelectProduct} onBack={goBack} wishlist={wishlist} toggleWishlist={toggleWishlist} />
       case 'detail': return selectedProduct ? (
         <ProductDetailScreen product={selectedProduct} onBack={goBack} onAddToCart={(p, c, s) => { addToCart(p, c, s) }} wishlist={wishlist} toggleWishlist={toggleWishlist} />
       ) : null
-      case 'cart': return <CartScreen cart={cart} onUpdateQty={updateCartQty} onRemove={removeFromCart} onNavigate={navigateTo} />
+      case 'cart': return <CartScreen cart={cart} onUpdateQty={updateCartQty} onRemove={removeFromCart} onNavigate={navigateTo} onApplyCoupon={applyCoupon} />
       case 'checkout': return <CheckoutScreen onNavigate={navigateTo} onBack={goBack} cart={cart} />
       case 'payment': return <PaymentScreen onNavigate={navigateTo} onBack={goBack} total={cartTotal} />
       case 'success': return <OrderSuccessScreen onNavigate={navigateTo} />
-      case 'profile': return <ProfileScreen onNavigate={navigateTo} />
+      case 'profile': return <ProfileScreen onNavigate={handleNav} />
+      case 'wishlist': return <WishlistScreen onBack={goBack} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
       default: return <SplashScreen />
     }
   }
 
-  const showBottomNav = ['home', 'search', 'cart', 'profile', 'listing'].includes(currentScreen)
+  const showBottomNav = ['home', 'search', 'cart', 'profile', 'listing', 'wishlist'].includes(currentScreen)
 
   return (
     <>
@@ -1760,13 +2186,13 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Screen Content */}
-          <div style={{
+          {/* Toast Notification */}
+          <ToastNotification toast={toast} />
+
+          {/* Screen Content - with slide transitions */}
+          <div className={transitionDir === 'left' ? 'screen-slide-left-enter' : transitionDir === 'right' ? 'screen-slide-right-enter' : ''} style={{
             position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
             paddingTop: 48,
-            opacity: transitionDir !== 'none' ? 0 : 1,
-            transform: transitionDir === 'left' ? 'translateX(-20px)' : transitionDir === 'right' ? 'translateX(20px)' : 'translateX(0)',
-            transition: 'all 0.2s ease',
           }}>
             {renderScreen()}
           </div>
@@ -1777,6 +2203,7 @@ export default function Home() {
               active={currentScreen === 'listing' ? 'home' : currentScreen}
               onNavigate={handleNav}
               cartCount={cart.length}
+              wishlistCount={wishlist.length}
             />
           )}
 
