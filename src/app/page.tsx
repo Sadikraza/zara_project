@@ -1,0 +1,1794 @@
+'use client'
+
+import React, { useState, useEffect, useCallback } from 'react'
+
+// ─── PRODUCT DATA ───────────────────────────────────────────────────────────
+const products = [
+  { id: 1, name: "Oversized Blazer", price: 4990, originalPrice: 6990, rating: 4.5, reviews: 128, image: "product-1", colors: ["#111111", "#8B7355", "#F5F5F5"], sizes: ["XS","S","M","L","XL"], category: "women", badge: "NEW" },
+  { id: 2, name: "Silk Midi Dress", price: 5990, originalPrice: null as number | null, rating: 4.8, reviews: 256, image: "product-2", colors: ["#FFFFFF", "#D9C6B0", "#111111"], sizes: ["XS","S","M","L"], category: "women", badge: "BESTSELLER" },
+  { id: 3, name: "Wool Blend Coat", price: 8990, originalPrice: 11990, rating: 4.6, reviews: 89, image: "product-3", colors: ["#CBB89D", "#111111", "#8B4513"], sizes: ["S","M","L","XL"], category: "women", badge: "-25%" },
+  { id: 4, name: "Cashmere Knit", price: 3490, originalPrice: null as number | null, rating: 4.3, reviews: 167, image: "product-4", colors: ["#F5F5F5", "#D9C6B0", "#808080"], sizes: ["XS","S","M","L","XL"], category: "women", badge: null },
+  { id: 5, name: "Tailored Suit", price: 12990, originalPrice: null as number | null, rating: 4.9, reviews: 342, image: "product-5", colors: ["#808080", "#111111", "#2F4F4F"], sizes: ["S","M","L","XL"], category: "men", badge: "PREMIUM" },
+  { id: 6, name: "Linen Shirt", price: 2990, originalPrice: 3990, rating: 4.4, reviews: 198, image: "product-6", colors: ["#D9C6B0", "#FFFFFF", "#87CEEB"], sizes: ["S","M","L","XL"], category: "men", badge: null },
+  { id: 7, name: "Leather Jacket", price: 14990, originalPrice: null as number | null, rating: 4.7, reviews: 87, image: "product-7", colors: ["#111111", "#8B4513"], sizes: ["S","M","L","XL"], category: "women", badge: "NEW" },
+  { id: 8, name: "Cargo Trousers", price: 3990, originalPrice: null as number | null, rating: 4.2, reviews: 156, image: "product-8", colors: ["#556B2F", "#111111", "#D9C6B0"], sizes: ["XS","S","M","L","XL"], category: "women", badge: null },
+  { id: 9, name: "Pleated Midi Skirt", price: 4490, originalPrice: 5990, rating: 4.5, reviews: 94, image: "product-9", colors: ["#191970", "#111111", "#D9C6B0"], sizes: ["XS","S","M","L"], category: "women", badge: "-25%" },
+  { id: 10, name: "Essential Cotton Tee", price: 1490, originalPrice: null as number | null, rating: 4.1, reviews: 432, image: "product-10", colors: ["#FFFFFF", "#111111", "#D9C6B0", "#808080"], sizes: ["XS","S","M","L","XL"], category: "women", badge: null }
+]
+
+type Product = typeof products[0]
+
+interface CartItem {
+  product: Product
+  quantity: number
+  color: string
+  size: string
+}
+
+const formatPrice = (p: number) => `₹${p.toLocaleString('en-IN')}`
+
+const ASSET = (name: string) => `/prototype/assets/${name}.png`
+
+// ─── SVG ICONS ──────────────────────────────────────────────────────────────
+const Icons = {
+  Search: ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+  ),
+  Home: ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+  ),
+  Bag: ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+  ),
+  User: ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+  ),
+  Heart: ({ size = 20, color = "currentColor", filled = false }: { size?: number; color?: string; filled?: boolean }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? color : "none"} stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+  ),
+  ArrowLeft: ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+  ),
+  ArrowRight: ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+  ),
+  Star: ({ size = 14, color = "#FBBF24", filled = true }: { size?: number; color?: string; filled?: boolean }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? color : "none"} stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+  ),
+  Clock: ({ size = 16, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+  ),
+  Filter: ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+  ),
+  Sort: ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></svg>
+  ),
+  X: ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+  ),
+  Plus: ({ size = 16, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+  ),
+  Minus: ({ size = 16, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/></svg>
+  ),
+  MapPin: ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+  ),
+  Truck: ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+  ),
+  CreditCard: ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+  ),
+  Wallet: ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+  ),
+  Banknote: ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+  ),
+  Shield: ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+  ),
+  Camera: ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+  ),
+  ChevronRight: ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+  ),
+  Package: ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+  ),
+  Settings: ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+  ),
+  HelpCircle: ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+  ),
+  Check: ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+  ),
+  Edit: ({ size = 16, color = "currentColor" }: { size?: number; color?: string }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+  ),
+}
+
+// ─── RATING STARS ───────────────────────────────────────────────────────────
+function RatingStars({ rating, size = 12 }: { rating: number; size?: number }) {
+  return (
+    <div style={{ display: 'flex', gap: 1 }}>
+      {[1,2,3,4,5].map(i => (
+        <Icons.Star key={i} size={size} filled={i <= Math.round(rating)} color={i <= Math.round(rating) ? "#FBBF24" : "#E5E7EB"} />
+      ))}
+    </div>
+  )
+}
+
+// ─── BOTTOM NAV ─────────────────────────────────────────────────────────────
+function BottomNav({ active, onNavigate, cartCount }: { active: string; onNavigate: (s: string) => void; cartCount: number }) {
+  const tabs = [
+    { id: 'home', label: 'Home', Icon: Icons.Home },
+    { id: 'search', label: 'Search', Icon: Icons.Search },
+    { id: 'cart', label: 'Cart', Icon: Icons.Bag },
+    { id: 'profile', label: 'Profile', Icon: Icons.User },
+  ]
+  return (
+    <div style={{
+      position: 'absolute', bottom: 0, left: 0, right: 0,
+      height: 72, backgroundColor: '#FFFFFF',
+      borderTop: '2px solid transparent',
+      borderImage: 'linear-gradient(90deg, #CBB89D, #D9C6B0, #CBB89D) 1',
+      display: 'flex', alignItems: 'center', justifyContent: 'space-around',
+      paddingBottom: 8, zIndex: 100,
+    }}>
+      {tabs.map(t => {
+        const isActive = active === t.id
+        return (
+          <div key={t.id} onClick={() => onNavigate(t.id)} style={{
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
+            cursor: 'pointer', transition: 'all 0.2s', position: 'relative',
+          }}>
+            <div style={{ position: 'relative' }}>
+              <t.Icon size={22} color={isActive ? '#111111' : '#AAAAAA'} />
+              {t.id === 'cart' && cartCount > 0 && (
+                <div key={cartCount} className="cart-badge-pulse" style={{
+                  position: 'absolute', top: -6, right: -10,
+                  width: 16, height: 16, borderRadius: 8,
+                  backgroundColor: '#E53E3E',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                  fontSize: 9, fontWeight: 700, color: '#FFF',
+                  boxShadow: '0 2px 4px rgba(229,62,62,0.3)',
+                }}>{cartCount}</div>
+              )}
+            </div>
+            <span style={{
+              fontSize: 10, fontWeight: isActive ? 600 : 400,
+              color: isActive ? '#111111' : '#AAAAAA',
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            }}>{t.label}</span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+// ─── 1. SPLASH SCREEN ──────────────────────────────────────────────────────
+function SplashScreen() {
+  const [progress, setProgress] = useState(0)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setProgress(p => p >= 100 ? 0 : p + 2)
+    }, 50)
+    return () => clearInterval(interval)
+  }, [])
+  return (
+    <div style={{
+      width: '100%', height: '100%', backgroundColor: '#FFFFFF',
+      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+    }}>
+      <div style={{
+        fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+        fontWeight: 700, fontSize: 48, letterSpacing: 12,
+        color: '#111111', marginBottom: 12,
+        textShadow: '0 1px 2px rgba(0,0,0,0.05)',
+      }}>ZARA</div>
+      <div style={{
+        fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+        fontSize: 12, letterSpacing: 4, color: '#8E8E8E', fontWeight: 300,
+        marginBottom: 48,
+      }}>FASHION REDEFINED</div>
+      <div style={{
+        width: 120, height: 3, backgroundColor: '#F0F0F0', borderRadius: 2, overflow: 'hidden',
+      }}>
+        <div style={{
+          width: `${progress}%`, height: '100%',
+          background: 'linear-gradient(90deg, #111111, #333333, #111111)',
+          borderRadius: 2,
+          transition: 'width 0.05s linear',
+          boxShadow: '0 0 8px rgba(17,17,17,0.3)',
+        }} />
+      </div>
+    </div>
+  )
+}
+
+// ─── 2. HOME SCREEN ────────────────────────────────────────────────────────
+function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
+  onNavigate: (s: string) => void
+  onSelectProduct: (p: Product) => void
+  wishlist: number[]
+  toggleWishlist: (id: number) => void
+}) {
+  const trending = [products[0], products[1], products[6]]
+  const recommended = [products[3], products[4], products[7]]
+  return (
+    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
+      {/* Search Bar */}
+      <div style={{ padding: '12px 16px', position: 'sticky', top: 0, backgroundColor: '#FFFFFF', zIndex: 50 }}>
+        <div onClick={() => onNavigate('search')} style={{
+          display: 'flex', alignItems: 'center', gap: 10,
+          backgroundColor: '#F5F5F5', borderRadius: 24, padding: '10px 16px',
+          cursor: 'pointer',
+        }}>
+          <Icons.Search size={18} color="#999" />
+          <span style={{ fontSize: 13, color: '#999', fontFamily: 'var(--font-poppins), Poppins, sans-serif' }}>Search for products...</span>
+        </div>
+      </div>
+
+      {/* Hero Banner */}
+      <div style={{ padding: '0 16px', marginBottom: 24 }}>
+        <div className="hero-shimmer" style={{
+          position: 'relative', borderRadius: 16, overflow: 'hidden', height: 210,
+          boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
+        }}>
+          <img src={ASSET('hero-banner')} alt="Hero" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          <div style={{
+            position: 'absolute', inset: 0,
+            background: 'linear-gradient(145deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.35) 50%, rgba(0,0,0,0.15) 100%)',
+            display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '24px',
+          }}>
+            <div style={{
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              fontSize: 26, fontWeight: 700, color: '#FFFFFF', marginBottom: 6, lineHeight: 1.15,
+              letterSpacing: 0.5, textShadow: '0 2px 8px rgba(0,0,0,0.3)',
+            }}>Discover Modern Fashion</div>
+            <div style={{
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              fontSize: 13, color: 'rgba(255,255,255,0.85)', marginBottom: 18,
+              letterSpacing: 0.3, textShadow: '0 1px 4px rgba(0,0,0,0.2)',
+            }}>Curated styles for the season</div>
+            <button onClick={() => onNavigate('listing')} style={{
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              backgroundColor: '#FFFFFF', color: '#111111', border: 'none',
+              padding: '10px 24px', borderRadius: 24, fontSize: 12, fontWeight: 600,
+              cursor: 'pointer', alignSelf: 'flex-start',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+              letterSpacing: 0.5,
+              transition: 'all 0.3s ease',
+            }}>Shop Now</button>
+          </div>
+        </div>
+      </div>
+
+      {/* Categories */}
+      <div style={{ padding: '16px', marginBottom: 24, backgroundColor: '#FAFAF8', borderRadius: 0 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 18, fontWeight: 600, color: '#111111', letterSpacing: 0.5,
+          }}>Categories</div>
+          <span style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 12, fontWeight: 500, color: '#CBB89D', cursor: 'pointer',
+            letterSpacing: 0.3,
+          }}>See All</span>
+        </div>
+        <div style={{ display: 'flex', gap: 16, overflowX: 'auto' }}>
+          {[
+            { label: 'Women', img: 'cat-women', key: 'women' },
+            { label: 'Men', img: 'cat-men', key: 'men' },
+            { label: 'Kids', img: 'cat-women', key: 'kids' },
+            { label: 'Sale', img: 'cat-men', key: 'sale' },
+          ].map(cat => (
+            <div key={cat.key} onClick={() => onNavigate('listing')} style={{
+              flex: '0 0 auto', width: 80, cursor: 'pointer', textAlign: 'center',
+            }}>
+              <div className="cat-circle" style={{
+                width: 72, height: 72, borderRadius: 36, overflow: 'hidden',
+                margin: '0 auto 8px',
+                border: cat.key === 'sale' ? '2.5px solid #E53E3E' : '2px solid #F0F0F0',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+              }}>
+                <img src={ASSET(cat.img)} alt={cat.label} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              </div>
+              <span style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                fontSize: 11, color: cat.key === 'sale' ? '#E53E3E' : '#111111', fontWeight: cat.key === 'sale' ? 700 : 600,
+                letterSpacing: 0.3,
+              }}>{cat.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Trending Now */}
+      <div className="section-appear" style={{ marginBottom: 24 }}>
+        <div style={{ padding: '0 16px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 18, fontWeight: 600, color: '#111111', letterSpacing: 0.5,
+          }}>Trending Now</div>
+          <span style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 12, fontWeight: 500, color: '#CBB89D', cursor: 'pointer',
+            letterSpacing: 0.3,
+          }}>See All</span>
+        </div>
+        <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
+          {trending.map(p => (
+            <ProductCard key={p.id} product={p} onSelect={onSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
+          ))}
+        </div>
+      </div>
+
+      {/* Recommended */}
+      <div className="section-appear" style={{ marginBottom: 24 }}>
+        <div style={{ padding: '0 16px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 18, fontWeight: 600, color: '#111111', letterSpacing: 0.5,
+          }}>Recommended</div>
+          <span style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 12, fontWeight: 500, color: '#CBB89D', cursor: 'pointer',
+            letterSpacing: 0.3,
+          }}>See All</span>
+        </div>
+        <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
+          {recommended.map(p => (
+            <ProductCard key={p.id} product={p} onSelect={onSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── PRODUCT CARD (horizontal scroll) ───────────────────────────────────────
+function ProductCard({ product, onSelect, wishlist, toggleWishlist }: {
+  product: Product; onSelect: (p: Product) => void; wishlist: number[]; toggleWishlist: (id: number) => void
+}) {
+  const isWished = wishlist.includes(product.id)
+  const [heartBounce, setHeartBounce] = useState(false)
+
+  const handleHeart = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    toggleWishlist(product.id)
+    setHeartBounce(true)
+    setTimeout(() => setHeartBounce(false), 500)
+  }
+
+  return (
+    <div className="product-card-item" onClick={() => onSelect(product)} style={{
+      flex: '0 0 150px', cursor: 'pointer', position: 'relative', borderRadius: 12,
+    }}>
+      <div style={{
+        width: 150, height: 190, borderRadius: 12, overflow: 'hidden',
+        marginBottom: 8, position: 'relative', backgroundColor: '#F5F5F5',
+        boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
+      }}>
+        <img src={ASSET(product.image)} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; (e.target as HTMLImageElement).parentElement!.classList.add('skeleton-img') }} />
+        {product.badge && (
+          <div style={{
+            position: 'absolute', top: 8, left: 8,
+            backgroundColor: product.badge === 'NEW' ? '#111' : product.badge === 'BESTSELLER' ? '#CBB89D' : product.badge === 'PREMIUM' ? '#1a1a2e' : '#E53E3E',
+            color: '#FFF', fontSize: 9, fontWeight: 700, padding: '3px 8px', borderRadius: 4,
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            letterSpacing: 0.3,
+            boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
+          }}>{product.badge}</div>
+        )}
+        <div onClick={handleHeart} className={`heart-btn ${heartBounce ? 'bounce' : ''}`} style={{
+          position: 'absolute', top: 8, right: 8, width: 28, height: 28,
+          borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.92)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          cursor: 'pointer',
+          boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
+        }}>
+          <Icons.Heart size={14} color={isWished ? '#E53E3E' : '#999'} filled={isWished} />
+        </div>
+      </div>
+      <div style={{
+        fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+        fontSize: 12, fontWeight: 600, color: '#111', marginBottom: 2,
+        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+        letterSpacing: 0.2,
+      }}>{product.name}</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        {product.originalPrice ? (
+          <span className="price-tag-discount">
+            <span style={{
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              fontSize: 13, fontWeight: 700, color: '#E53E3E',
+            }}>{formatPrice(product.price)}</span>
+            <span style={{
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              fontSize: 9, color: '#999', textDecoration: 'line-through',
+            }}>{formatPrice(product.originalPrice)}</span>
+          </span>
+        ) : (
+          <span style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 13, fontWeight: 600, color: '#111',
+          }}>{formatPrice(product.price)}</span>
+        )}
+      </div>
+      <RatingStars rating={product.rating} size={10} />
+    </div>
+  )
+}
+
+// ─── 3. SEARCH SCREEN ──────────────────────────────────────────────────────
+function SearchScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
+  const [query, setQuery] = useState('')
+  const [activeChips, setActiveChips] = useState<string[]>([])
+  const trendingSearches = ['Dresses', 'Blazers', 'Coats', 'Denim', 'Knitwear', 'Shoes']
+  const recentSearches = ['Oversized Blazer', 'Silk Dress', 'Wool Coat']
+  const filterChips = ['Women', 'Men', 'Under ₹5000', 'New Arrivals', 'Sale']
+
+  const toggleChip = (chip: string) => {
+    setActiveChips(prev =>
+      prev.includes(chip) ? prev.filter(c => c !== chip) : [...prev, chip]
+    )
+  }
+
+  return (
+    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
+      <div style={{ padding: '16px 16px 0' }}>
+        {/* Search Input */}
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 10,
+          border: '1.5px solid #111', borderRadius: 12, padding: '12px 16px',
+          marginBottom: 24,
+        }}>
+          <Icons.Search size={18} color="#111" />
+          <input
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder="Search for products, brands..."
+            style={{
+              flex: 1, border: 'none', outline: 'none', fontSize: 14,
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              backgroundColor: 'transparent', color: '#111',
+            }}
+          />
+          {query && <div onClick={() => setQuery('')} style={{ cursor: 'pointer' }}><Icons.X size={16} color="#999" /></div>}
+        </div>
+
+        {/* Trending Searches */}
+        <div style={{ marginBottom: 24 }}>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
+          }}>Trending Searches</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {trendingSearches.map(t => (
+              <div key={t} onClick={() => onNavigate('listing')} style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                padding: '8px 16px', borderRadius: 20, fontSize: 12, fontWeight: 500,
+                backgroundColor: '#F5F5F5', color: '#111', cursor: 'pointer',
+                transition: 'all 0.2s',
+              }}>{t}</div>
+            ))}
+          </div>
+        </div>
+
+        {/* Recent Searches */}
+        <div style={{ marginBottom: 24 }}>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
+          }}>Recent Searches</div>
+          {recentSearches.map(s => (
+            <div key={s} onClick={() => onNavigate('listing')} style={{
+              display: 'flex', alignItems: 'center', gap: 12,
+              padding: '10px 0', borderBottom: '1px solid #F5F5F5', cursor: 'pointer',
+            }}>
+              <Icons.Clock size={16} color="#999" />
+              <span style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                fontSize: 13, color: '#555',
+              }}>{s}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Filter Chips */}
+        <div>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
+          }}>Quick Filters</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {filterChips.map(chip => {
+              const active = activeChips.includes(chip)
+              return (
+                <div key={chip} onClick={() => toggleChip(chip)} style={{
+                  fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                  padding: '8px 16px', borderRadius: 20, fontSize: 12, fontWeight: 500,
+                  backgroundColor: active ? '#111111' : '#F5F5F5',
+                  color: active ? '#FFFFFF' : '#111111',
+                  cursor: 'pointer', transition: 'all 0.2s',
+                }}>{chip}</div>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── 4. PRODUCT LISTING SCREEN ─────────────────────────────────────────────
+function ListingScreen({ onSelectProduct, onBack, wishlist, toggleWishlist }: {
+  onSelectProduct: (p: Product) => void; onBack: () => void
+  wishlist: number[]; toggleWishlist: (id: number) => void
+}) {
+  const womenProducts = products.filter(p => p.category === 'women')
+  return (
+    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
+      {/* Header */}
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
+        borderBottom: '1px solid #F0F0F0', position: 'sticky', top: 0,
+        backgroundColor: '#FFFFFF', zIndex: 50,
+      }}>
+        <div onClick={onBack} style={{ cursor: 'pointer' }}><Icons.ArrowLeft size={20} color="#111" /></div>
+        <div style={{
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 16, fontWeight: 600, color: '#111',
+        }}>Women&apos;s Collection</div>
+      </div>
+
+      {/* Filter/Sort Bar */}
+      <div style={{
+        display: 'flex', gap: 10, padding: '12px 16px',
+        borderBottom: '1px solid #F0F0F0', position: 'sticky', top: 52,
+        backgroundColor: '#FFFFFF', zIndex: 40,
+      }}>
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 6,
+          padding: '6px 14px', borderRadius: 20, border: '1px solid #E0E0E0',
+          cursor: 'pointer', fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 12, fontWeight: 500,
+        }}>
+          <Icons.Filter size={14} color="#111" /> Filter
+        </div>
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 6,
+          padding: '6px 14px', borderRadius: 20, border: '1px solid #E0E0E0',
+          cursor: 'pointer', fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 12, fontWeight: 500,
+        }}>
+          <Icons.Sort size={14} color="#111" /> Sort
+        </div>
+        <div style={{
+          marginLeft: 'auto', fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 11, color: '#999', alignSelf: 'center',
+        }}>{womenProducts.length} items</div>
+      </div>
+
+      {/* Product Grid */}
+      <div style={{
+        display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12,
+        padding: 16,
+      }}>
+        {womenProducts.map(p => {
+          const isWished = wishlist.includes(p.id)
+          return (
+            <div key={p.id} className="listing-card-item" onClick={() => onSelectProduct(p)} style={{ cursor: 'pointer', borderRadius: 12 }}>
+              <div style={{
+                width: '100%', aspectRatio: '3/4', borderRadius: 12, overflow: 'hidden',
+                position: 'relative', backgroundColor: '#F5F5F5', marginBottom: 8,
+                boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
+              }}>
+                <img src={ASSET(p.image)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                {p.badge && (
+                  <div style={{
+                    position: 'absolute', top: 6, left: 6,
+                    backgroundColor: p.badge === 'NEW' ? '#111' : p.badge === 'BESTSELLER' ? '#CBB89D' : '#E53E3E',
+                    color: '#FFF', fontSize: 8, fontWeight: 700, padding: '2px 6px', borderRadius: 3,
+                    fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                    letterSpacing: 0.2,
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.12)',
+                  }}>{p.badge}</div>
+                )}
+                <div onClick={e => { e.stopPropagation(); toggleWishlist(p.id) }} style={{
+                  position: 'absolute', top: 6, right: 6, width: 26, height: 26,
+                  borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.92)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.06)',
+                }}>
+                  <Icons.Heart size={13} color={isWished ? '#E53E3E' : '#999'} filled={isWished} />
+                </div>
+              </div>
+              <div style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                fontSize: 11, fontWeight: 600, color: '#111', marginBottom: 2,
+                whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                letterSpacing: 0.2,
+              }}>{p.name}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                {p.originalPrice ? (
+                  <span className="price-tag-discount" style={{ fontSize: 10, padding: '1px 6px' }}>
+                    <span style={{
+                      fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                      fontSize: 12, fontWeight: 700, color: '#E53E3E',
+                    }}>{formatPrice(p.price)}</span>
+                    <span style={{
+                      fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                      fontSize: 8, color: '#999', textDecoration: 'line-through',
+                    }}>{formatPrice(p.originalPrice)}</span>
+                  </span>
+                ) : (
+                  <span style={{
+                    fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                    fontSize: 12, fontWeight: 600, color: '#111',
+                  }}>{formatPrice(p.price)}</span>
+                )}
+              </div>
+              <RatingStars rating={p.rating} size={9} />
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+// ─── 5. PRODUCT DETAIL SCREEN ──────────────────────────────────────────────
+function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWishlist }: {
+  product: Product; onBack: () => void; onAddToCart: (p: Product, color: string, size: string) => void
+  wishlist: number[]; toggleWishlist: (id: number) => void
+}) {
+  const [selectedColor, setSelectedColor] = useState(product.colors[0])
+  const [selectedSize, setSelectedSize] = useState(product.sizes[1] || product.sizes[0])
+  const [addedAnim, setAddedAnim] = useState(false)
+  const isWished = wishlist.includes(product.id)
+
+  const handleAdd = () => {
+    onAddToCart(product, selectedColor, selectedSize)
+    setAddedAnim(true)
+    setTimeout(() => setAddedAnim(false), 600)
+  }
+
+  const similar = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 3)
+
+  return (
+    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
+      {/* Header */}
+      <div style={{
+        position: 'sticky', top: 0, zIndex: 50, backgroundColor: '#FFFFFF',
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+        padding: '14px 16px',
+      }}>
+        <div onClick={onBack} style={{ cursor: 'pointer', width: 36, height: 36, borderRadius: 18, backgroundColor: '#F5F5F5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Icons.ArrowLeft size={18} color="#111" />
+        </div>
+        <div onClick={() => toggleWishlist(product.id)} style={{
+          cursor: 'pointer', width: 36, height: 36, borderRadius: 18,
+          backgroundColor: '#F5F5F5', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}>
+          <Icons.Heart size={18} color={isWished ? '#E53E3E' : '#111'} filled={isWished} />
+        </div>
+      </div>
+
+      {/* Image Gallery */}
+      <div className="gallery-scroll" style={{
+        display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory',
+        gap: 0, marginBottom: 16,
+      }}>
+        {[0, 1, 2].map(i => (
+          <div key={i} style={{
+            flex: '0 0 100%', scrollSnapAlign: 'start',
+            height: 380, backgroundColor: '#F5F5F5',
+          }}>
+            <img src={ASSET(product.image)} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          </div>
+        ))}
+      </div>
+      {/* Dots */}
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginBottom: 20 }}>
+        {[0, 1, 2].map(i => (
+          <div key={i} style={{
+            width: i === 0 ? 20 : 6, height: 6, borderRadius: 3,
+            backgroundColor: i === 0 ? '#111' : '#DDD',
+          }} />
+        ))}
+      </div>
+
+      <div style={{ padding: '0 16px' }}>
+        {/* Title & Price */}
+        <div style={{
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 20, fontWeight: 600, color: '#111', marginBottom: 8,
+        }}>{product.name}</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+          <span style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 18, fontWeight: 700, color: '#111',
+          }}>{formatPrice(product.price)}</span>
+          {product.originalPrice && (
+            <span style={{
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              fontSize: 14, color: '#999', textDecoration: 'line-through',
+            }}>{formatPrice(product.originalPrice)}</span>
+          )}
+          {product.originalPrice && (
+            <span style={{
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              fontSize: 12, fontWeight: 600, color: '#E53E3E',
+            }}>{Math.round((1 - product.price / product.originalPrice) * 100)}% OFF</span>
+          )}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 20 }}>
+          <RatingStars rating={product.rating} size={14} />
+          <span style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 12, color: '#999',
+          }}>{product.rating} ({product.reviews} reviews)</span>
+        </div>
+
+        {/* Select Color */}
+        <div style={{ marginBottom: 20 }}>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 13, fontWeight: 600, color: '#111', marginBottom: 10,
+          }}>Select Color</div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            {product.colors.map(c => (
+              <div key={c} onClick={() => setSelectedColor(c)} style={{
+                width: 32, height: 32, borderRadius: 16,
+                backgroundColor: c, cursor: 'pointer',
+                border: selectedColor === c ? '2.5px solid #111' : '2.5px solid #E0E0E0',
+                transition: 'border 0.2s',
+                boxShadow: c === '#FFFFFF' ? 'inset 0 0 0 1px #E0E0E0' : 'none',
+              }} />
+            ))}
+          </div>
+        </div>
+
+        {/* Select Size */}
+        <div style={{ marginBottom: 20 }}>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 13, fontWeight: 600, color: '#111', marginBottom: 10,
+          }}>Select Size</div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {product.sizes.map(s => (
+              <div key={s} onClick={() => setSelectedSize(s)} style={{
+                width: 44, height: 44, borderRadius: 10,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                fontSize: 12, fontWeight: 500, cursor: 'pointer',
+                backgroundColor: selectedSize === s ? '#111111' : '#F5F5F5',
+                color: selectedSize === s ? '#FFFFFF' : '#111111',
+                border: selectedSize === s ? 'none' : '1px solid #E0E0E0',
+                transition: 'all 0.2s',
+              }}>{s}</div>
+            ))}
+          </div>
+        </div>
+
+        {/* Description */}
+        <div style={{ marginBottom: 24 }}>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 13, fontWeight: 600, color: '#111', marginBottom: 8,
+          }}>Description</div>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 12, color: '#666', lineHeight: 1.7,
+          }}>
+            Crafted with premium materials for a luxurious feel. This {product.name.toLowerCase()} features a contemporary design that blends seamlessly with your wardrobe. Perfect for both casual and formal occasions.
+          </div>
+        </div>
+
+        {/* Similar Products */}
+        <div style={{ marginBottom: 24 }}>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
+          }}>Similar Products</div>
+          <div style={{ display: 'flex', gap: 12, overflowX: 'auto' }}>
+            {similar.map(p => (
+              <div key={p.id} style={{ flex: '0 0 120px' }}>
+                <div style={{
+                  width: 120, height: 150, borderRadius: 10, overflow: 'hidden',
+                  marginBottom: 6, backgroundColor: '#F5F5F5',
+                }}>
+                  <img src={ASSET(p.image)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                </div>
+                <div style={{
+                  fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                  fontSize: 10, fontWeight: 500, color: '#111',
+                }}>{p.name}</div>
+                <div style={{
+                  fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                  fontSize: 11, fontWeight: 600, color: '#111',
+                }}>{formatPrice(p.price)}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Fixed Bottom Bar */}
+      <div style={{
+        position: 'absolute', bottom: 0, left: 0, right: 0,
+        padding: '12px 16px', backgroundColor: '#FFFFFF',
+        borderTop: '1px solid #F0F0F0', zIndex: 100,
+      }}>
+        <button onClick={handleAdd} className={addedAnim ? '' : 'btn-shimmer'} style={{
+          width: '100%', padding: '14px 0', border: 'none', borderRadius: 12,
+          backgroundColor: addedAnim ? '#22C55E' : '#111111',
+          color: '#FFFFFF', fontSize: 14, fontWeight: 600,
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          cursor: 'pointer', transition: 'all 0.3s',
+          transform: addedAnim ? 'scale(1.02)' : 'scale(1)',
+          boxShadow: addedAnim ? '0 4px 16px rgba(34,197,94,0.3)' : '0 4px 16px rgba(0,0,0,0.15)',
+          letterSpacing: 1,
+        }}>
+          {addedAnim ? '✓ Added to Cart' : 'ADD TO CART'}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ─── 6. CART SCREEN ────────────────────────────────────────────────────────
+function CartScreen({ cart, onUpdateQty, onRemove, onNavigate }: {
+  cart: CartItem[]; onUpdateQty: (idx: number, qty: number) => void
+  onRemove: (idx: number) => void; onNavigate: (s: string) => void
+}) {
+  const [coupon, setCoupon] = useState('')
+  const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
+  const discount = cart.reduce((sum, item) => {
+    if (item.product.originalPrice) {
+      return sum + (item.product.originalPrice - item.product.price) * item.quantity
+    }
+    return sum
+  }, 0)
+  const delivery = subtotal > 5000 ? 0 : 199
+  const total = subtotal - discount + delivery
+
+  return (
+    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 100 }}>
+      {/* Header */}
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '14px 16px', borderBottom: '1px solid #F0F0F0',
+      }}>
+        <div style={{
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 18, fontWeight: 600, color: '#111',
+        }}>Shopping Cart</div>
+        <div style={{
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 12, color: '#999',
+        }}>{cart.length} item{cart.length !== 1 ? 's' : ''}</div>
+      </div>
+
+      {cart.length === 0 ? (
+        <div style={{
+          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+          height: '60%', gap: 16,
+        }}>
+          <Icons.Bag size={48} color="#DDD" />
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 14, color: '#999',
+          }}>Your cart is empty</div>
+          <button onClick={() => onNavigate('home')} style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            padding: '10px 24px', backgroundColor: '#111', color: '#FFF',
+            border: 'none', borderRadius: 24, fontSize: 12, fontWeight: 600,
+            cursor: 'pointer',
+          }}>Shop Now</button>
+        </div>
+      ) : (
+        <>
+          {/* Cart Items */}
+          <div style={{ padding: 16 }}>
+            {cart.map((item, idx) => (
+              <div key={idx} style={{
+                display: 'flex', gap: 12, marginBottom: 16,
+                paddingBottom: 16, borderBottom: '1px solid #F5F5F5',
+              }}>
+                <div style={{
+                  width: 80, height: 100, borderRadius: 10, overflow: 'hidden',
+                  backgroundColor: '#F5F5F5', flexShrink: 0,
+                }}>
+                  <img src={ASSET(item.product.image)} alt={item.product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                </div>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                  <div>
+                    <div style={{
+                      fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                      fontSize: 13, fontWeight: 500, color: '#111', marginBottom: 2,
+                    }}>{item.product.name}</div>
+                    <div style={{
+                      fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                      fontSize: 11, color: '#999',
+                    }}>Size: {item.size} • Color: <span style={{
+                      display: 'inline-block', width: 10, height: 10, borderRadius: 5,
+                      backgroundColor: item.color, verticalAlign: 'middle', border: '1px solid #E0E0E0',
+                    }} /></div>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{
+                      fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                      fontSize: 14, fontWeight: 600, color: '#111',
+                    }}>{formatPrice(item.product.price * item.quantity)}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      <div onClick={() => onUpdateQty(idx, item.quantity - 1)} style={{
+                        width: 28, height: 28, borderRadius: 6,
+                        border: '1px solid #E0E0E0', display: 'flex',
+                        alignItems: 'center', justifyContent: 'center',
+                        cursor: 'pointer', backgroundColor: '#F5F5F5',
+                      }}><Icons.Minus size={12} color="#111" /></div>
+                      <span style={{
+                        fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                        fontSize: 13, fontWeight: 600, color: '#111', minWidth: 16, textAlign: 'center',
+                      }}>{item.quantity}</span>
+                      <div onClick={() => onUpdateQty(idx, item.quantity + 1)} style={{
+                        width: 28, height: 28, borderRadius: 6,
+                        border: '1px solid #E0E0E0', display: 'flex',
+                        alignItems: 'center', justifyContent: 'center',
+                        cursor: 'pointer', backgroundColor: '#F5F5F5',
+                      }}><Icons.Plus size={12} color="#111" /></div>
+                    </div>
+                  </div>
+                </div>
+                <div onClick={() => onRemove(idx)} style={{ cursor: 'pointer', alignSelf: 'flex-start', padding: 4 }}>
+                  <Icons.X size={16} color="#999" />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Coupon */}
+          <div style={{ padding: '0 16px 16px' }}>
+            <div style={{
+              display: 'flex', gap: 8,
+            }}>
+              <input
+                value={coupon}
+                onChange={e => setCoupon(e.target.value)}
+                placeholder="Enter coupon code"
+                style={{
+                  flex: 1, padding: '10px 14px', border: '1px solid #E0E0E0',
+                  borderRadius: 10, fontSize: 12,
+                  fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                  outline: 'none',
+                }}
+              />
+              <button style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                padding: '10px 20px', backgroundColor: '#111', color: '#FFF',
+                border: 'none', borderRadius: 10, fontSize: 12, fontWeight: 600,
+                cursor: 'pointer',
+              }}>Apply</button>
+            </div>
+          </div>
+
+          {/* Price Breakdown */}
+          <div style={{ padding: '0 16px 16px' }}>
+            <div style={{
+              backgroundColor: '#F9F9F9', borderRadius: 12, padding: 16,
+            }}>
+              {[
+                { label: 'Subtotal', value: formatPrice(subtotal) },
+                { label: 'Discount', value: `- ${formatPrice(discount)}`, color: '#22C55E' },
+                { label: 'Delivery', value: delivery === 0 ? 'FREE' : formatPrice(delivery), color: delivery === 0 ? '#22C55E' : undefined },
+              ].map((row, i) => (
+                <div key={i} style={{
+                  display: 'flex', justifyContent: 'space-between', marginBottom: 8,
+                  fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                  fontSize: 12,
+                }}>
+                  <span style={{ color: '#999' }}>{row.label}</span>
+                  <span style={{ fontWeight: 500, color: row.color || '#111' }}>{row.value}</span>
+                </div>
+              ))}
+              <div style={{
+                borderTop: '1px solid #E0E0E0', paddingTop: 10, marginTop: 4,
+                display: 'flex', justifyContent: 'space-between',
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              }}>
+                <span style={{ fontSize: 14, fontWeight: 600, color: '#111' }}>Total</span>
+                <span style={{ fontSize: 16, fontWeight: 700, color: '#111' }}>{formatPrice(total)}</span>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Fixed Bottom */}
+      {cart.length > 0 && (
+        <div style={{
+          position: 'absolute', bottom: 0, left: 0, right: 0,
+          padding: '12px 16px', backgroundColor: '#FFFFFF',
+          borderTop: '1px solid #F0F0F0', zIndex: 100,
+        }}>
+          <button onClick={() => onNavigate('checkout')} style={{
+            width: '100%', padding: '14px 0', border: 'none', borderRadius: 12,
+            backgroundColor: '#111111', color: '#FFFFFF', fontSize: 14, fontWeight: 600,
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            cursor: 'pointer',
+            boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
+            letterSpacing: 0.5,
+          }}>CHECKOUT • {formatPrice(total)}</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ─── 7. CHECKOUT SCREEN ────────────────────────────────────────────────────
+function CheckoutScreen({ onNavigate, onBack, cart }: {
+  onNavigate: (s: string) => void; onBack: () => void; cart: CartItem[]
+}) {
+  const [step, setStep] = useState(0)
+  const [deliveryMethod, setDeliveryMethod] = useState('standard')
+  const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
+  const delivery = deliveryMethod === 'express' ? 199 : 0
+  const total = subtotal + delivery
+
+  const steps = ['Address', 'Delivery', 'Payment']
+
+  return (
+    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 100 }}>
+      {/* Header */}
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
+        borderBottom: '1px solid #F0F0F0',
+      }}>
+        <div onClick={onBack} style={{ cursor: 'pointer' }}><Icons.ArrowLeft size={20} color="#111" /></div>
+        <div style={{
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 16, fontWeight: 600, color: '#111',
+        }}>Checkout</div>
+      </div>
+
+      {/* Progress Stepper */}
+      <div style={{ padding: '20px 16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0 }}>
+        {steps.map((s, i) => (
+          <React.Fragment key={s}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+              <div style={{
+                width: 28, height: 28, borderRadius: 14,
+                backgroundColor: i <= step ? '#111' : '#E0E0E0',
+                color: i <= step ? '#FFF' : '#999',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 12, fontWeight: 600,
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              }}>{i < step ? '✓' : i + 1}</div>
+              <span style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                fontSize: 10, color: i <= step ? '#111' : '#999', fontWeight: i <= step ? 600 : 400,
+              }}>{s}</span>
+            </div>
+            {i < steps.length - 1 && (
+              <div style={{
+                width: 40, height: 2, backgroundColor: i < step ? '#111' : '#E0E0E0',
+                margin: '0 8px', marginBottom: 18,
+              }} />
+            )}
+          </React.Fragment>
+        ))}
+      </div>
+
+      <div style={{ padding: '0 16px' }}>
+        {/* Address Card */}
+        <div style={{
+          backgroundColor: '#F9F9F9', borderRadius: 12, padding: 16, marginBottom: 20,
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Icons.MapPin size={16} color="#111" />
+              <span style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                fontSize: 13, fontWeight: 600, color: '#111',
+              }}>Delivery Address</span>
+            </div>
+            <Icons.Edit size={14} color="#CBB89D" />
+          </div>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 12, color: '#555', lineHeight: 1.6,
+          }}>
+            <strong style={{ color: '#111' }}>Priya Sharma</strong><br />
+            42, Jubilee Hills, Road No. 10<br />
+            Hyderabad, Telangana 500033<br />
+            +91 98765 43210
+          </div>
+        </div>
+
+        {/* Delivery Method */}
+        <div style={{ marginBottom: 20 }}>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 13, fontWeight: 600, color: '#111', marginBottom: 10,
+          }}>Delivery Method</div>
+          {[
+            { id: 'standard', label: 'Standard Delivery', sub: '5-7 business days', price: 'FREE' },
+            { id: 'express', label: 'Express Delivery', sub: '2-3 business days', price: '₹199' },
+          ].map(m => (
+            <div key={m.id} onClick={() => setDeliveryMethod(m.id)} style={{
+              display: 'flex', alignItems: 'center', gap: 12,
+              padding: '14px 16px', borderRadius: 10, marginBottom: 8,
+              border: deliveryMethod === m.id ? '1.5px solid #111' : '1px solid #E0E0E0',
+              cursor: 'pointer', transition: 'all 0.2s',
+              backgroundColor: deliveryMethod === m.id ? '#FAFAFA' : '#FFFFFF',
+            }}>
+              <div style={{
+                width: 18, height: 18, borderRadius: 9,
+                border: deliveryMethod === m.id ? '5px solid #111' : '2px solid #CCC',
+                transition: 'all 0.2s',
+              }} />
+              <div style={{ flex: 1 }}>
+                <div style={{
+                  fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                  fontSize: 12, fontWeight: 500, color: '#111',
+                }}>{m.label}</div>
+                <div style={{
+                  fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                  fontSize: 10, color: '#999',
+                }}>{m.sub}</div>
+              </div>
+              <span style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                fontSize: 12, fontWeight: 600, color: m.price === 'FREE' ? '#22C55E' : '#111',
+              }}>{m.price}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Order Summary */}
+        <div style={{
+          backgroundColor: '#F9F9F9', borderRadius: 12, padding: 16, marginBottom: 20,
+        }}>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 13, fontWeight: 600, color: '#111', marginBottom: 12,
+          }}>Order Summary</div>
+          {cart.map((item, i) => (
+            <div key={i} style={{
+              display: 'flex', justifyContent: 'space-between', marginBottom: 6,
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 11,
+            }}>
+              <span style={{ color: '#666' }}>{item.product.name} × {item.quantity}</span>
+              <span style={{ fontWeight: 500, color: '#111' }}>{formatPrice(item.product.price * item.quantity)}</span>
+            </div>
+          ))}
+          <div style={{
+            borderTop: '1px solid #E0E0E0', marginTop: 8, paddingTop: 8,
+            display: 'flex', justifyContent: 'space-between',
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: '#111' }}>Total</span>
+            <span style={{ fontSize: 15, fontWeight: 700, color: '#111' }}>{formatPrice(total)}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Fixed Bottom */}
+      <div style={{
+        position: 'absolute', bottom: 0, left: 0, right: 0,
+        padding: '12px 16px', backgroundColor: '#FFFFFF',
+        borderTop: '1px solid #F0F0F0', zIndex: 100,
+      }}>
+        <button onClick={() => onNavigate('payment')} style={{
+          width: '100%', padding: '14px 0', border: 'none', borderRadius: 12,
+          backgroundColor: '#111111', color: '#FFFFFF', fontSize: 14, fontWeight: 600,
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          cursor: 'pointer',
+          boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
+          letterSpacing: 0.5,
+        }}>CONTINUE TO PAYMENT</button>
+      </div>
+    </div>
+  )
+}
+
+// ─── 8. PAYMENT SCREEN ─────────────────────────────────────────────────────
+function PaymentScreen({ onNavigate, onBack, total }: {
+  onNavigate: (s: string) => void; onBack: () => void; total: number
+}) {
+  const [selected, setSelected] = useState('upi')
+  const options = [
+    { id: 'upi', label: 'UPI', desc: 'GPay • PhonePe • Paytm', icon: '📱' },
+    { id: 'card', label: 'Credit/Debit Card', desc: 'Visa, Mastercard, Rupay', icon: '💳' },
+    { id: 'wallet', label: 'Wallet', desc: 'Paytm Wallet • Amazon Pay', icon: '👛' },
+    { id: 'cod', label: 'Cash on Delivery', desc: 'Pay when you receive', icon: '💵' },
+  ]
+
+  return (
+    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 100 }}>
+      {/* Header */}
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
+        borderBottom: '1px solid #F0F0F0',
+      }}>
+        <div onClick={onBack} style={{ cursor: 'pointer' }}><Icons.ArrowLeft size={20} color="#111" /></div>
+        <div style={{
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 16, fontWeight: 600, color: '#111',
+        }}>Payment</div>
+      </div>
+
+      <div style={{ padding: 16 }}>
+        {/* Payment Options */}
+        <div style={{
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 13, fontWeight: 600, color: '#111', marginBottom: 12,
+        }}>Select Payment Method</div>
+        {options.map(opt => (
+          <div key={opt.id} onClick={() => setSelected(opt.id)} style={{
+            display: 'flex', alignItems: 'center', gap: 14,
+            padding: '14px 16px', borderRadius: 12, marginBottom: 10,
+            backgroundColor: selected === opt.id ? '#111111' : '#F5F5F5',
+            cursor: 'pointer', transition: 'all 0.2s',
+          }}>
+            <span style={{ fontSize: 20 }}>{opt.icon}</span>
+            <div style={{ flex: 1 }}>
+              <div style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                fontSize: 13, fontWeight: 600,
+                color: selected === opt.id ? '#FFFFFF' : '#111',
+              }}>{opt.label}</div>
+              <div style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                fontSize: 10,
+                color: selected === opt.id ? 'rgba(255,255,255,0.7)' : '#999',
+              }}>{opt.desc}</div>
+            </div>
+            <div style={{
+              width: 18, height: 18, borderRadius: 9,
+              border: selected === opt.id ? '2.5px solid #FFFFFF' : '2px solid #CCC',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              {selected === opt.id && <div style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFFFFF' }} />}
+            </div>
+          </div>
+        ))}
+
+        {/* Security Badge */}
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+          marginTop: 20, padding: '12px 0',
+        }}>
+          <Icons.Shield size={16} color="#22C55E" />
+          <span style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 11, color: '#22C55E', fontWeight: 500,
+          }}>100% Secure Payment</span>
+        </div>
+      </div>
+
+      {/* Fixed Bottom */}
+      <div style={{
+        position: 'absolute', bottom: 0, left: 0, right: 0,
+        padding: '12px 16px', backgroundColor: '#FFFFFF',
+        borderTop: '1px solid #F0F0F0', zIndex: 100,
+      }}>
+        <button onClick={() => onNavigate('success')} style={{
+          width: '100%', padding: '14px 0', border: 'none', borderRadius: 12,
+          backgroundColor: '#111111', color: '#FFFFFF', fontSize: 14, fontWeight: 600,
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          cursor: 'pointer',
+          boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
+          letterSpacing: 0.5,
+        }}>PAY {formatPrice(total)}</button>
+      </div>
+    </div>
+  )
+}
+
+// ─── 9. ORDER SUCCESS SCREEN ───────────────────────────────────────────────
+function OrderSuccessScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
+  const [showCheck, setShowCheck] = useState(false)
+  useEffect(() => {
+    setTimeout(() => setShowCheck(true), 300)
+  }, [])
+
+  const orderId = 'ZR-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+
+  return (
+    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 32 }}>
+      <div style={{
+        display: 'flex', flexDirection: 'column', alignItems: 'center',
+        padding: '32px 16px',
+      }}>
+        {/* Green Check */}
+        <div style={{
+          width: 72, height: 72, borderRadius: 36,
+          backgroundColor: '#22C55E',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          marginBottom: 20,
+          boxShadow: '0 8px 24px rgba(34,197,94,0.3)',
+          animation: showCheck ? 'successBounce 0.6s ease forwards' : 'none',
+          transform: showCheck ? 'scale(1)' : 'scale(0)',
+          opacity: showCheck ? 1 : 0,
+        }}>
+          <Icons.Check size={36} color="#FFFFFF" />
+        </div>
+
+        <div style={{
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 20, fontWeight: 700, color: '#111', marginBottom: 6, textAlign: 'center',
+        }}>Order Placed Successfully!</div>
+        <div style={{
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 12, color: '#999', marginBottom: 24,
+        }}>Order ID: {orderId}</div>
+
+        {/* Tracking Timeline */}
+        <div style={{
+          width: '100%', backgroundColor: '#F9F9F9', borderRadius: 12,
+          padding: 20, marginBottom: 20,
+        }}>
+          <div style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 13, fontWeight: 600, color: '#111', marginBottom: 16,
+          }}>Order Tracking</div>
+          {[
+            { label: 'Order Confirmed', active: true },
+            { label: 'Processing', active: true },
+            { label: 'Shipped', active: false },
+            { label: 'Delivered', active: false },
+          ].map((step, i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: i < 3 ? 16 : 0 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <div style={{
+                  width: 12, height: 12, borderRadius: 6,
+                  backgroundColor: step.active ? '#22C55E' : '#E0E0E0',
+                  border: step.active ? 'none' : '2px solid #CCC',
+                }} />
+                {i < 3 && <div style={{
+                  width: 2, height: 20, backgroundColor: step.active ? '#22C55E' : '#E0E0E0',
+                }} />}
+              </div>
+              <span style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                fontSize: 12, color: step.active ? '#111' : '#999',
+                fontWeight: step.active ? 500 : 400,
+              }}>{step.label}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Success Illustration */}
+        <div style={{
+          width: '100%', height: 140, borderRadius: 12, overflow: 'hidden',
+          marginBottom: 24,
+        }}>
+          <img src={ASSET('success')} alt="Success" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        </div>
+
+        {/* Buttons */}
+        <button style={{
+          width: '100%', padding: '13px 0', border: '1.5px solid #111', borderRadius: 12,
+          backgroundColor: 'transparent', color: '#111', fontSize: 13, fontWeight: 600,
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          cursor: 'pointer', marginBottom: 10,
+        }}>Track Order</button>
+        <button onClick={() => onNavigate('home')} style={{
+          width: '100%', padding: '13px 0', border: 'none', borderRadius: 12,
+          backgroundColor: '#111111', color: '#FFFFFF', fontSize: 13, fontWeight: 600,
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          cursor: 'pointer',
+        }}>Continue Shopping</button>
+      </div>
+    </div>
+  )
+}
+
+// ─── 10. PROFILE SCREEN ────────────────────────────────────────────────────
+function ProfileScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
+  const menuItems = [
+    { label: 'My Orders', icon: Icons.Package },
+    { label: 'Wishlist', icon: Icons.Heart },
+    { label: 'Saved Addresses', icon: Icons.MapPin },
+    { label: 'Settings', icon: Icons.Settings },
+    { label: 'Help & Support', icon: Icons.HelpCircle },
+  ]
+
+  return (
+    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
+      {/* Profile Header */}
+      <div style={{
+        display: 'flex', flexDirection: 'column', alignItems: 'center',
+        padding: '32px 16px 24', backgroundColor: '#FAFAFA',
+      }}>
+        <div style={{ position: 'relative', marginBottom: 14 }}>
+          <div style={{
+            width: 80, height: 80, borderRadius: 40,
+            backgroundColor: '#E0D5C8',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 28, fontWeight: 600, color: '#FFF',
+          }}>PS</div>
+          <div style={{
+            position: 'absolute', bottom: 0, right: 0,
+            width: 26, height: 26, borderRadius: 13,
+            backgroundColor: '#111', display: 'flex',
+            alignItems: 'center', justifyContent: 'center',
+            border: '2px solid #FFFFFF',
+          }}>
+            <Icons.Camera size={12} color="#FFF" />
+          </div>
+        </div>
+        <div style={{
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 18, fontWeight: 600, color: '#111', marginBottom: 2,
+        }}>Priya Sharma</div>
+        <div style={{
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          fontSize: 12, color: '#999',
+        }}>priya.sharma@email.com</div>
+      </div>
+
+      {/* Menu Items */}
+      <div style={{ padding: '8px 16px' }}>
+        {menuItems.map((item, i) => (
+          <div key={i} onClick={() => {
+            if (item.label === 'My Orders') onNavigate('home')
+          }} style={{
+            display: 'flex', alignItems: 'center', gap: 14,
+            padding: '14px 0', borderBottom: '1px solid #F5F5F5',
+            cursor: 'pointer',
+          }}>
+            <div style={{
+              width: 36, height: 36, borderRadius: 10,
+              backgroundColor: '#F5F5F5',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <item.icon size={18} color="#111" />
+            </div>
+            <span style={{
+              flex: 1,
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              fontSize: 13, fontWeight: 500, color: '#111',
+            }}>{item.label}</span>
+            <Icons.ChevronRight size={16} color="#CCC" />
+          </div>
+        ))}
+      </div>
+
+      {/* Logout */}
+      <div style={{ padding: '24px 16px' }}>
+        <button style={{
+          width: '100%', padding: '12px 0', border: '1.5px solid #E53E3E',
+          borderRadius: 12, backgroundColor: 'transparent', color: '#E53E3E',
+          fontSize: 13, fontWeight: 600,
+          fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          cursor: 'pointer',
+        }}>Logout</button>
+      </div>
+    </div>
+  )
+}
+
+// ─── CSS KEYFRAME ANIMATIONS ────────────────────────────────────────────────
+const premiumStyles = `
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  @keyframes btnShimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  @keyframes heartBounce {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.35); }
+    50% { transform: scale(0.9); }
+    75% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+  @keyframes cartPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+  @keyframes successBounce {
+    0% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(1.2); opacity: 1; }
+    70% { transform: scale(0.9); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes loadingBar {
+    0% { width: 0%; }
+    50% { width: 80%; }
+    100% { width: 100%; }
+  }
+  @keyframes skeletonShimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translateY(10px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .cat-circle {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  }
+  .cat-circle:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  }
+  .product-card-item {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  }
+  .product-card-item:hover {
+    transform: scale(1.03);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  }
+  .listing-card-item {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .listing-card-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  }
+  .heart-btn {
+    transition: transform 0.2s ease;
+  }
+  .heart-btn.bounce {
+    animation: heartBounce 0.5s ease;
+  }
+  .cart-badge-pulse {
+    animation: cartPulse 0.4s ease;
+  }
+  .hero-shimmer::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%);
+    animation: shimmer 3s infinite;
+    pointer-events: none;
+  }
+  .btn-shimmer {
+    background-size: 200% 100%;
+    background-image: linear-gradient(90deg, #111111 0%, #333333 25%, #111111 50%, #2a2a2a 75%, #111111 100%);
+    animation: btnShimmer 3s infinite linear;
+  }
+  .skeleton-img {
+    background: linear-gradient(90deg, #F0F0F0 25%, #E8E8E8 50%, #F0F0F0 75%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.5s infinite;
+  }
+  .bottom-nav-gradient {
+    border-image: linear-gradient(90deg, #CBB89D, #D9C6B0, #CBB89D) 1;
+    border-top: 2px solid;
+    border-image-slice: 1;
+  }
+  .gallery-scroll {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+  .gallery-scroll::-webkit-scrollbar { display: none; }
+  .section-appear {
+    animation: floatUp 0.5s ease forwards;
+  }
+  .price-tag-discount {
+    background: linear-gradient(135deg, #FFF5F5, #FFFFFF);
+    border: 1px solid #FED7D7;
+    border-radius: 6px;
+    padding: 2px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+`
+
+// ─── MAIN COMPONENT ────────────────────────────────────────────────────────
+export default function Home() {
+  const [currentScreen, setCurrentScreen] = useState('splash')
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+  const [cart, setCart] = useState<CartItem[]>([])
+  const [wishlist, setWishlist] = useState<number[]>([])
+  const [screenHistory, setScreenHistory] = useState<string[]>([])
+  const [transitionDir, setTransitionDir] = useState<'left' | 'right' | 'none'>('none')
+
+  const navigateTo = useCallback((screen: string) => {
+    setTransitionDir('left')
+    setScreenHistory(prev => [...prev, currentScreen])
+    setTimeout(() => {
+      setCurrentScreen(screen)
+      setTransitionDir('none')
+    }, 200)
+  }, [currentScreen])
+
+  // Splash auto-transition
+  useEffect(() => {
+    if (currentScreen === 'splash') {
+      const timer = setTimeout(() => navigateTo('home'), 2500)
+      return () => clearTimeout(timer)
+    }
+  }, [currentScreen, navigateTo])
+
+  const goBack = useCallback(() => {
+    if (screenHistory.length > 0) {
+      setTransitionDir('right')
+      const prev = screenHistory[screenHistory.length - 1]
+      setTimeout(() => {
+        setCurrentScreen(prev)
+        setScreenHistory(h => h.slice(0, -1))
+        setTransitionDir('none')
+      }, 200)
+    }
+  }, [screenHistory])
+
+  const toggleWishlist = useCallback((id: number) => {
+    setWishlist(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
+  }, [])
+
+  const addToCart = useCallback((product: Product, color: string, size: string) => {
+    setCart(prev => {
+      const existing = prev.findIndex(item => item.product.id === product.id && item.color === color && item.size === size)
+      if (existing >= 0) {
+        const updated = [...prev]
+        updated[existing] = { ...updated[existing], quantity: updated[existing].quantity + 1 }
+        return updated
+      }
+      return [...prev, { product, quantity: 1, color, size }]
+    })
+  }, [])
+
+  const updateCartQty = useCallback((idx: number, qty: number) => {
+    if (qty < 1) return
+    setCart(prev => {
+      const updated = [...prev]
+      updated[idx] = { ...updated[idx], quantity: qty }
+      return updated
+    })
+  }, [])
+
+  const removeFromCart = useCallback((idx: number) => {
+    setCart(prev => prev.filter((_, i) => i !== idx))
+  }, [])
+
+  const cartTotal = cart.reduce((sum, item) => {
+    const discount = item.product.originalPrice ? (item.product.originalPrice - item.product.price) * item.quantity : 0
+    return sum + item.product.price * item.quantity - discount
+  }, 0)
+
+  const handleNav = (screen: string) => {
+    if (screen === 'home') navigateTo('home')
+    else if (screen === 'search') navigateTo('search')
+    else if (screen === 'cart') navigateTo('cart')
+    else if (screen === 'profile') navigateTo('profile')
+  }
+
+  const handleSelectProduct = (product: Product) => {
+    setSelectedProduct(product)
+    navigateTo('detail')
+  }
+
+  const renderScreen = () => {
+    switch (currentScreen) {
+      case 'splash': return <SplashScreen />
+      case 'home': return <HomeScreen onNavigate={navigateTo} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
+      case 'search': return <SearchScreen onNavigate={navigateTo} />
+      case 'listing': return <ListingScreen onSelectProduct={handleSelectProduct} onBack={goBack} wishlist={wishlist} toggleWishlist={toggleWishlist} />
+      case 'detail': return selectedProduct ? (
+        <ProductDetailScreen product={selectedProduct} onBack={goBack} onAddToCart={(p, c, s) => { addToCart(p, c, s) }} wishlist={wishlist} toggleWishlist={toggleWishlist} />
+      ) : null
+      case 'cart': return <CartScreen cart={cart} onUpdateQty={updateCartQty} onRemove={removeFromCart} onNavigate={navigateTo} />
+      case 'checkout': return <CheckoutScreen onNavigate={navigateTo} onBack={goBack} cart={cart} />
+      case 'payment': return <PaymentScreen onNavigate={navigateTo} onBack={goBack} total={cartTotal} />
+      case 'success': return <OrderSuccessScreen onNavigate={navigateTo} />
+      case 'profile': return <ProfileScreen onNavigate={navigateTo} />
+      default: return <SplashScreen />
+    }
+  }
+
+  const showBottomNav = ['home', 'search', 'cart', 'profile', 'listing'].includes(currentScreen)
+
+  return (
+    <>
+      <style dangerouslySetInnerHTML={{ __html: premiumStyles }} />
+      <div style={{
+        width: '100%', minHeight: '100vh',
+        background: 'linear-gradient(145deg, #F5F2ED 0%, #E8E3DC 30%, #D9D3CB 60%, #E8E3DC 80%, #F5F2ED 100%)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+        padding: 20,
+        position: 'relative',
+      }}>
+        {/* Subtle background texture pattern */}
+        <div style={{
+          position: 'absolute', inset: 0,
+          backgroundImage: 'radial-gradient(circle at 20% 30%, rgba(203,184,157,0.08) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(203,184,157,0.06) 0%, transparent 50%)',
+          pointerEvents: 'none',
+        }} />
+        {/* Phone Frame */}
+        <div style={{
+          width: 430, height: 932,
+          borderRadius: 48,
+          backgroundColor: '#111111',
+          padding: 8,
+          boxShadow: '0 40px 80px rgba(0,0,0,0.35), 0 15px 30px rgba(0,0,0,0.2), 0 0 0 1px rgba(255,255,255,0.1), inset 0 1px 0 rgba(255,255,255,0.05)',
+          position: 'relative',
+          flexShrink: 0,
+        }}>
+        {/* Screen Area */}
+        <div style={{
+          width: '100%', height: '100%',
+          borderRadius: 42,
+          overflow: 'hidden',
+          position: 'relative',
+          backgroundColor: '#FFFFFF',
+        }}>
+          {/* Dynamic Island */}
+          <div style={{
+            position: 'absolute', top: 8, left: '50%', transform: 'translateX(-50%)',
+            width: 120, height: 28, borderRadius: 20,
+            backgroundColor: '#111111', zIndex: 200,
+          }} />
+
+          {/* Status Bar */}
+          <div style={{
+            position: 'absolute', top: 0, left: 0, right: 0,
+            height: 48, display: 'flex', justifyContent: 'space-between',
+            alignItems: 'flex-end', padding: '0 24px 4px',
+            zIndex: 150, color: '#111', fontSize: 12, fontWeight: 600,
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+          }}>
+            <span>9:41</span>
+            <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+              <svg width={14} height={14} viewBox="0 0 24 24" fill="#111"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+              <svg width={14} height={14} viewBox="0 0 24 24" fill="#111"><rect x="2" y="6" width="18" height="12" rx="2" stroke="#111" strokeWidth="1.5" fill="none"/><rect x="4" y="8" width="12" height="8" rx="1" fill="#111"/><rect x="21" y="10" width="2" height="4" rx="0.5" fill="#111"/></svg>
+            </div>
+          </div>
+
+          {/* Screen Content */}
+          <div style={{
+            position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+            paddingTop: 48,
+            opacity: transitionDir !== 'none' ? 0 : 1,
+            transform: transitionDir === 'left' ? 'translateX(-20px)' : transitionDir === 'right' ? 'translateX(20px)' : 'translateX(0)',
+            transition: 'all 0.2s ease',
+          }}>
+            {renderScreen()}
+          </div>
+
+          {/* Bottom Nav */}
+          {showBottomNav && (
+            <BottomNav
+              active={currentScreen === 'listing' ? 'home' : currentScreen}
+              onNavigate={handleNav}
+              cartCount={cart.length}
+            />
+          )}
+
+          {/* Home Indicator */}
+          <div style={{
+            position: 'absolute', bottom: 6, left: '50%', transform: 'translateX(-50%)',
+            width: 134, height: 5, borderRadius: 3, backgroundColor: '#111',
+            zIndex: 200, opacity: 0.2,
+          }} />
+        </div>
+      </div>
+      </div>
+    </>
+  )
+}

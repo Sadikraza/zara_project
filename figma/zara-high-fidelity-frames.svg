@@ -1,0 +1,680 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="4190" height="972" viewBox="0 0 4190 972">
+  <defs>
+    <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:rgba(0,0,0,0.5);stop-opacity:1" />
+      <stop offset="100%" style="stop-color:rgba(0,0,0,0.1);stop-opacity:1" />
+    </linearGradient>
+    <clipPath id="clip-home">
+      <rect x="1" y="62" width="373" height="749" rx="0"/>
+    </clipPath>
+    <!-- Design System Colors Reference -->
+    <!-- Primary Black: #111111 | White: #FFFFFF | Beige: #D9C6B0 | Soft Gray: #F5F5F5 -->
+    <!-- Sand Accent: #CBB89D | Text Gray: #8E8E8E | Light Gray: #F0F0F0 -->
+    <!-- Font: Poppins (300-700) | Border Radius: 16px cards, 12px buttons, 20px chips -->
+  </defs>
+
+  <!-- Background -->
+  <rect width="4190" height="972" fill="#FAFAFA"/>
+
+  <!-- Title -->
+  <text x="2095" y="40" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="4" fill="#111111">ZARA — High-Fidelity Screens</text>
+  <text x="2095" y="64" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="300" letter-spacing="2" fill="#8E8E8E">Design Handoff • 10 Screens • Mobile Prototype • 375×812</text>
+
+  
+  <g id="screen-01-splash" transform="translate(40, 90)">
+    <!-- Phone Frame -->
+    <rect x="0" y="0" width="375" height="812" rx="42" ry="42" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+    <!-- Dynamic Island -->
+    <rect x="132.5" y="10" width="110" height="28" rx="14" fill="#111111"/>
+    <!-- Status Bar -->
+    <text x="24" y="54" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">9:41</text>
+    <!-- Signal icons (simplified) -->
+    <rect x="305" y="44" width="14" height="8" rx="2" fill="none" stroke="#111111" stroke-width="1"/>
+    <rect x="307" y="46" width="8" height="4" rx="1" fill="#111111"/>
+    <rect x="287" y="46" width="3" height="6" rx="1" fill="#111111"/>
+    <rect x="292" y="44" width="3" height="8" rx="1" fill="#111111"/>
+    <rect x="297" y="42" width="3" height="10" rx="1" fill="#111111"/>
+    <rect x="302" y="40" width="3" height="12" rx="1" fill="#111111"/>
+    <!-- Home Indicator -->
+    <rect x="127.5" y="794" width="120" height="4" rx="2" fill="#111111"/>
+    <!-- Screen Label -->
+    <text x="187.5" y="834" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111">Splash Screen</text>
+    <!-- Content: Splash Screen -->
+    <rect x="1" y="62" width="373" height="749" fill="#FFFFFF"/>
+    <!-- ZARA Logo -->
+    <text x="187.5" y="370" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="12" fill="#111111">ZARA</text>
+    <!-- Subtitle -->
+    <text x="187.5" y="400" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="300" letter-spacing="4" fill="#8E8E8E">FASHION REDEFINED</text>
+    <!-- Loading Bar Background -->
+    <rect x="127.5" y="440" width="120" height="2" rx="1" fill="#F0F0F0"/>
+    <!-- Loading Bar Progress -->
+    <rect x="127.5" y="440" width="72" height="2" rx="1" fill="#111111"/>
+  </g>
+
+  
+  <g id="screen-02-home" transform="translate(455, 90)">
+    <!-- Phone Frame -->
+    <rect x="0" y="0" width="375" height="812" rx="42" ry="42" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+    <!-- Dynamic Island -->
+    <rect x="132.5" y="10" width="110" height="28" rx="14" fill="#111111"/>
+    <!-- Status Bar -->
+    <text x="24" y="54" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">9:41</text>
+    <!-- Signal icons (simplified) -->
+    <rect x="305" y="44" width="14" height="8" rx="2" fill="none" stroke="#111111" stroke-width="1"/>
+    <rect x="307" y="46" width="8" height="4" rx="1" fill="#111111"/>
+    <rect x="287" y="46" width="3" height="6" rx="1" fill="#111111"/>
+    <rect x="292" y="44" width="3" height="8" rx="1" fill="#111111"/>
+    <rect x="297" y="42" width="3" height="10" rx="1" fill="#111111"/>
+    <rect x="302" y="40" width="3" height="12" rx="1" fill="#111111"/>
+    <!-- Home Indicator -->
+    <rect x="127.5" y="794" width="120" height="4" rx="2" fill="#111111"/>
+    <!-- Screen Label -->
+    <text x="187.5" y="834" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111">Home Screen</text>
+    <!-- Content: Home Screen -->
+    <g clip-path="url(#clip-home)">
+    <rect x="1" y="62" width="373" height="749" fill="#FFFFFF"/>
+    <!-- Search Bar -->
+    <rect x="16" y="68" width="343" height="40" rx="20" fill="#F5F5F5"/>
+    <circle cx="38" cy="88" r="8" fill="none" stroke="#999" stroke-width="1.5"/>
+    <line x1="44" y1="94" x2="48" y2="98" stroke="#999" stroke-width="1.5"/>
+    <text x="56" y="92" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#999">Search for products...</text>
+    <!-- Hero Banner -->
+    <rect x="16" y="118" width="343" height="180" rx="16" fill="#D9C6B0"/>
+    <rect x="16" y="118" width="343" height="180" rx="16" fill="url(#heroGrad)" opacity="0.5"/>
+    <text x="40" y="190" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="600" fill="#FFFFFF">Discover Modern</text>
+    <text x="40" y="216" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="600" fill="#FFFFFF">Fashion</text>
+    <text x="40" y="238" font-family="Poppins, Arial, sans-serif" font-size="11" fill="rgba(255,255,255,0.8)">Curated styles for the season</text>
+    <rect x="40" y="252" width="90" height="30" rx="15" fill="#FFFFFF"/>
+    <text x="85" y="272" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="600" fill="#111111">Shop Now</text>
+    <!-- Categories -->
+    <text x="16" y="326" font-family="Poppins, Arial, sans-serif" font-size="16" font-weight="600" fill="#111111">Categories</text>
+    <circle cx="56" cy="370" r="32" fill="#F5F5F5" stroke="#F0F0F0" stroke-width="2"/>
+    <circle cx="140" cy="370" r="32" fill="#F5F5F5" stroke="#F0F0F0" stroke-width="2"/>
+    <circle cx="224" cy="370" r="32" fill="#F5F5F5" stroke="#F0F0F0" stroke-width="2"/>
+    <circle cx="308" cy="370" r="32" fill="#F5F5F5" stroke="#F0F0F0" stroke-width="2"/>
+    <text x="56" y="414" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Women</text>
+    <text x="140" y="414" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Men</text>
+    <text x="224" y="414" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Kids</text>
+    <text x="308" y="414" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#E53E3E">Sale</text>
+    <!-- Trending Now -->
+    <text x="16" y="452" font-family="Poppins, Arial, sans-serif" font-size="16" font-weight="600" fill="#111111">Trending Now</text>
+    <rect x="16" y="466" width="130" height="170" rx="12" fill="#F5F5F5"/>
+    <rect x="156" y="466" width="130" height="170" rx="12" fill="#F5F5F5"/>
+    <rect x="296" y="466" width="65" height="170" rx="12" fill="#F5F5F5"/>
+    <rect x="16" y="466" width="130" height="110" rx="12" fill="#D9C6B0" opacity="0.5"/>
+    <rect x="156" y="466" width="130" height="110" rx="12" fill="#CBB89D" opacity="0.4"/>
+    <rect x="296" y="466" width="65" height="110" rx="12" fill="#D9C6B0" opacity="0.6"/>
+    <rect x="24" y="474" width="40" height="16" rx="4" fill="#111111"/>
+    <text x="44" y="486" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="8" font-weight="600" fill="#FFFFFF">NEW</text>
+    <text x="24" y="596" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Oversized Blazer</text>
+    <text x="24" y="612" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">₹4,990</text>
+    <text x="164" y="596" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Silk Midi Dress</text>
+    <text x="164" y="612" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">₹5,990</text>
+    <!-- Recommended -->
+    <text x="16" y="656" font-family="Poppins, Arial, sans-serif" font-size="16" font-weight="600" fill="#111111">Recommended</text>
+    <rect x="16" y="670" width="130" height="80" rx="12" fill="#F5F5F5"/>
+    <rect x="156" y="670" width="130" height="80" rx="12" fill="#F5F5F5"/>
+    </g>
+    <!-- Bottom Nav -->
+    <rect x="1" y="739" width="373" height="72" fill="#FFFFFF" stroke="#F0F0F0" stroke-width="1"/>
+    <line x1="1" y1="739" x2="374" y2="739" stroke="#F0F0F0" stroke-width="1"/>
+    <!-- Home icon (active) -->
+    <path d="M75 762 L82 755 L89 762 L89 772 L85 772 L85 766 L79 766 L79 772 L75 772 Z" fill="none" stroke="#111111" stroke-width="1.5"/>
+    <text x="82" y="782" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="9" font-weight="600" fill="#111111">Home</text>
+    <!-- Search icon -->
+    <circle cx="160" cy="763" r="7" fill="none" stroke="#AAA" stroke-width="1.5"/>
+    <line x1="165" y1="768" x2="169" y2="772" stroke="#AAA" stroke-width="1.5"/>
+    <text x="160" y="782" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="9" fill="#AAA">Search</text>
+    <!-- Bag icon -->
+    <path d="M232 756 L228 760 L228 772 L248 772 L248 760 L244 756 Z" fill="none" stroke="#AAA" stroke-width="1.5"/>
+    <path d="M234 756 Q238 748 242 756" fill="none" stroke="#AAA" stroke-width="1.5"/>
+    <text x="238" y="782" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="9" fill="#AAA">Cart</text>
+    <!-- User icon -->
+    <circle cx="315" cy="762" r="6" fill="none" stroke="#AAA" stroke-width="1.5"/>
+    <path d="M305 774 Q310 768 315 768 Q320 768 325 774" fill="none" stroke="#AAA" stroke-width="1.5"/>
+    <text x="315" y="782" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="9" fill="#AAA">Profile</text>
+  </g>
+
+  
+  <g id="screen-03-search" transform="translate(870, 90)">
+    <!-- Phone Frame -->
+    <rect x="0" y="0" width="375" height="812" rx="42" ry="42" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+    <!-- Dynamic Island -->
+    <rect x="132.5" y="10" width="110" height="28" rx="14" fill="#111111"/>
+    <!-- Status Bar -->
+    <text x="24" y="54" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">9:41</text>
+    <!-- Signal icons (simplified) -->
+    <rect x="305" y="44" width="14" height="8" rx="2" fill="none" stroke="#111111" stroke-width="1"/>
+    <rect x="307" y="46" width="8" height="4" rx="1" fill="#111111"/>
+    <rect x="287" y="46" width="3" height="6" rx="1" fill="#111111"/>
+    <rect x="292" y="44" width="3" height="8" rx="1" fill="#111111"/>
+    <rect x="297" y="42" width="3" height="10" rx="1" fill="#111111"/>
+    <rect x="302" y="40" width="3" height="12" rx="1" fill="#111111"/>
+    <!-- Home Indicator -->
+    <rect x="127.5" y="794" width="120" height="4" rx="2" fill="#111111"/>
+    <!-- Screen Label -->
+    <text x="187.5" y="834" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111">Search Screen</text>
+    <!-- Content: Search Screen -->
+    <rect x="1" y="62" width="373" height="749" fill="#FFFFFF"/>
+    <!-- Search Input -->
+    <rect x="16" y="68" width="343" height="44" rx="12" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+    <circle cx="38" cy="90" r="7" fill="none" stroke="#111111" stroke-width="1.5"/>
+    <line x1="43" y1="95" x2="47" y2="99" stroke="#111111" stroke-width="1.5"/>
+    <text x="56" y="94" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#999">Search for products, brands...</text>
+    <!-- Trending Searches -->
+    <text x="16" y="140" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111">Trending Searches</text>
+    <rect x="16" y="152" width="72" height="32" rx="16" fill="#F5F5F5"/>
+    <text x="52" y="173" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Dresses</text>
+    <rect x="96" y="152" width="72" height="32" rx="16" fill="#F5F5F5"/>
+    <text x="132" y="173" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Blazers</text>
+    <rect x="176" y="152" width="60" height="32" rx="16" fill="#F5F5F5"/>
+    <text x="206" y="173" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Coats</text>
+    <rect x="244" y="152" width="60" height="32" rx="16" fill="#F5F5F5"/>
+    <text x="274" y="173" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Denim</text>
+    <rect x="16" y="192" width="80" height="32" rx="16" fill="#F5F5F5"/>
+    <text x="56" y="213" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Knitwear</text>
+    <rect x="104" y="192" width="60" height="32" rx="16" fill="#F5F5F5"/>
+    <text x="134" y="213" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Shoes</text>
+    <!-- Recent Searches -->
+    <text x="16" y="256" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111">Recent Searches</text>
+    <circle cx="30" cy="282" r="6" fill="none" stroke="#999" stroke-width="1.2"/>
+    <line x1="34" y1="286" x2="36" y2="288" stroke="#999" stroke-width="1.2"/>
+    <text x="44" y="286" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#555">Oversized Blazer</text>
+    <line x1="16" y1="300" x2="359" y2="300" stroke="#F5F5F5" stroke-width="1"/>
+    <circle cx="30" cy="318" r="6" fill="none" stroke="#999" stroke-width="1.2"/>
+    <line x1="34" y1="322" x2="36" y2="324" stroke="#999" stroke-width="1.2"/>
+    <text x="44" y="322" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#555">Silk Dress</text>
+    <line x1="16" y1="336" x2="359" y2="336" stroke="#F5F5F5" stroke-width="1"/>
+    <circle cx="30" cy="354" r="6" fill="none" stroke="#999" stroke-width="1.2"/>
+    <line x1="34" y1="358" x2="36" y2="360" stroke="#999" stroke-width="1.2"/>
+    <text x="44" y="358" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#555">Wool Coat</text>
+    <!-- Quick Filters -->
+    <text x="16" y="400" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111">Quick Filters</text>
+    <rect x="16" y="412" width="64" height="32" rx="16" fill="#111111"/>
+    <text x="48" y="433" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#FFFFFF">Women</text>
+    <rect x="88" y="412" width="52" height="32" rx="16" fill="#F5F5F5"/>
+    <text x="114" y="433" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Men</text>
+    <rect x="148" y="412" width="90" height="32" rx="16" fill="#F5F5F5"/>
+    <text x="193" y="433" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Under ₹5000</text>
+    <rect x="246" y="412" width="90" height="32" rx="16" fill="#F5F5F5"/>
+    <text x="291" y="433" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">New Arrivals</text>
+    <rect x="16" y="452" width="54" height="32" rx="16" fill="#F5F5F5"/>
+    <text x="43" y="473" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Sale</text>
+  </g>
+
+  
+  <g id="screen-04-listing" transform="translate(1285, 90)">
+    <!-- Phone Frame -->
+    <rect x="0" y="0" width="375" height="812" rx="42" ry="42" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+    <!-- Dynamic Island -->
+    <rect x="132.5" y="10" width="110" height="28" rx="14" fill="#111111"/>
+    <!-- Status Bar -->
+    <text x="24" y="54" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">9:41</text>
+    <!-- Signal icons (simplified) -->
+    <rect x="305" y="44" width="14" height="8" rx="2" fill="none" stroke="#111111" stroke-width="1"/>
+    <rect x="307" y="46" width="8" height="4" rx="1" fill="#111111"/>
+    <rect x="287" y="46" width="3" height="6" rx="1" fill="#111111"/>
+    <rect x="292" y="44" width="3" height="8" rx="1" fill="#111111"/>
+    <rect x="297" y="42" width="3" height="10" rx="1" fill="#111111"/>
+    <rect x="302" y="40" width="3" height="12" rx="1" fill="#111111"/>
+    <!-- Home Indicator -->
+    <rect x="127.5" y="794" width="120" height="4" rx="2" fill="#111111"/>
+    <!-- Screen Label -->
+    <text x="187.5" y="834" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111">Product Listing</text>
+    <!-- Content: Product Listing -->
+    <rect x="1" y="62" width="373" height="749" fill="#FFFFFF"/>
+    <!-- Header -->
+    <path d="M24 82 L16 90 L24 98" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="16" y1="90" x2="34" y2="90" stroke="#111111" stroke-width="2" stroke-linecap="round"/>
+    <text x="44" y="94" font-family="Poppins, Arial, sans-serif" font-size="16" font-weight="600" fill="#111111">Women's Collection</text>
+    <line x1="1" y1="108" x2="374" y2="108" stroke="#F0F0F0" stroke-width="1"/>
+    <!-- Filter/Sort Bar -->
+    <rect x="16" y="116" width="80" height="30" rx="15" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="1"/>
+    <polygon points="32,128 24,136 40,136" fill="none" stroke="#111111" stroke-width="1.2"/>
+    <text x="48" y="135" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Filter</text>
+    <rect x="104" y="116" width="68" height="30" rx="15" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="1"/>
+    <text x="120" y="135" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Sort</text>
+    <text x="325" y="135" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#999">8 items</text>
+    <line x1="1" y1="154" x2="374" y2="154" stroke="#F0F0F0" stroke-width="1"/>
+    <!-- Product Grid (2 columns) -->
+    <!-- Row 1 -->
+    <rect x="16" y="166" width="170" height="220" rx="12" fill="#D9C6B0" opacity="0.4"/>
+    <rect x="189" y="166" width="170" height="220" rx="12" fill="#CBB89D" opacity="0.3"/>
+    <!-- Badge NEW -->
+    <rect x="24" y="174" width="34" height="16" rx="4" fill="#111111"/>
+    <text x="41" y="186" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="8" font-weight="600" fill="#FFFFFF">NEW</text>
+    <!-- Heart icon -->
+    <path d="M336 184 C334 178 326 178 326 184 C326 190 336 196 336 196 C336 196 346 190 346 184 C346 178 338 178 336 184" fill="none" stroke="#999" stroke-width="1.2"/>
+    <!-- Product names -->
+    <text x="16" y="404" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Oversized Blazer</text>
+    <text x="16" y="420" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">₹4,990</text>
+    <text x="75" y="420" font-family="Poppins, Arial, sans-serif" font-size="9" fill="#999" text-decoration="line-through">₹6,990</text>
+    <text x="189" y="404" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Silk Midi Dress</text>
+    <text x="189" y="420" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">₹5,990</text>
+    <!-- Row 2 -->
+    <rect x="16" y="434" width="170" height="220" rx="12" fill="#D9C6B0" opacity="0.5"/>
+    <rect x="189" y="434" width="170" height="220" rx="12" fill="#F5F5F5"/>
+    <rect x="24" y="442" width="30" height="16" rx="4" fill="#E53E3E"/>
+    <text x="39" y="454" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="8" font-weight="600" fill="#FFFFFF">-25%</text>
+    <text x="16" y="672" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Wool Blend Coat</text>
+    <text x="16" y="688" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">₹8,990</text>
+    <text x="72" y="688" font-family="Poppins, Arial, sans-serif" font-size="9" fill="#999" text-decoration="line-through">₹11,990</text>
+    <text x="189" y="672" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="500" fill="#111111">Cashmere Knit</text>
+    <text x="189" y="688" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">₹3,490</text>
+  </g>
+
+  
+  <g id="screen-05-product-detail" transform="translate(1700, 90)">
+    <!-- Phone Frame -->
+    <rect x="0" y="0" width="375" height="812" rx="42" ry="42" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+    <!-- Dynamic Island -->
+    <rect x="132.5" y="10" width="110" height="28" rx="14" fill="#111111"/>
+    <!-- Status Bar -->
+    <text x="24" y="54" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">9:41</text>
+    <!-- Signal icons (simplified) -->
+    <rect x="305" y="44" width="14" height="8" rx="2" fill="none" stroke="#111111" stroke-width="1"/>
+    <rect x="307" y="46" width="8" height="4" rx="1" fill="#111111"/>
+    <rect x="287" y="46" width="3" height="6" rx="1" fill="#111111"/>
+    <rect x="292" y="44" width="3" height="8" rx="1" fill="#111111"/>
+    <rect x="297" y="42" width="3" height="10" rx="1" fill="#111111"/>
+    <rect x="302" y="40" width="3" height="12" rx="1" fill="#111111"/>
+    <!-- Home Indicator -->
+    <rect x="127.5" y="794" width="120" height="4" rx="2" fill="#111111"/>
+    <!-- Screen Label -->
+    <text x="187.5" y="834" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111">Product Detail</text>
+    <!-- Content: Product Detail -->
+    <rect x="1" y="62" width="373" height="749" fill="#FFFFFF"/>
+    <!-- Back & Heart -->
+    <circle cx="32" cy="82" r="18" fill="#F5F5F5"/>
+    <path d="M38 82 L28 82 M32 76 L24 82 L32 90" fill="none" stroke="#111111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="343" cy="82" r="18" fill="#F5F5F5"/>
+    <path d="343 76 C339 72 335 72 335 78 C335 84 343 90 343 90 C343 90 351 84 351 78 C351 72 347 72 343 76" fill="none" stroke="#111111" stroke-width="1.2"/>
+    <!-- Product Image -->
+    <rect x="0" y="104" width="375" height="340" fill="#D9C6B0" opacity="0.4"/>
+    <text x="187.5" y="270" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="40" font-weight="300" fill="#CCC">IMG</text>
+    <!-- Dots -->
+    <rect x="177.5" y="452" width="20" height="6" rx="3" fill="#111111"/>
+    <circle cx="203.5" cy="455" r="3" fill="#DDD"/>
+    <circle cx="215.5" cy="455" r="3" fill="#DDD"/>
+    <!-- Title & Price -->
+    <text x="16" y="490" font-family="Poppins, Arial, sans-serif" font-size="20" font-weight="600" fill="#111111">Oversized Blazer</text>
+    <text x="16" y="516" font-family="Poppins, Arial, sans-serif" font-size="18" font-weight="700" fill="#111111">₹4,990</text>
+    <text x="100" y="516" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#999" text-decoration="line-through">₹6,990</text>
+    <text x="162" y="516" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#E53E3E">29% OFF</text>
+    <!-- Stars -->
+    <text x="16" y="540" font-family="Poppins, Arial, sans-serif" font-size="12" fill="#999">★★★★☆ 4.5 (128 reviews)</text>
+    <!-- Select Color -->
+    <text x="16" y="572" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111">Select Color</text>
+    <circle cx="32" cy="592" r="14" fill="#111111" stroke="#111111" stroke-width="2.5"/>
+    <circle cx="62" cy="592" r="14" fill="#8B7355" stroke="#E0E0E0" stroke-width="2.5"/>
+    <circle cx="92" cy="592" r="14" fill="#F5F5F5" stroke="#E0E0E0" stroke-width="2.5"/>
+    <!-- Select Size -->
+    <text x="16" y="630" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111">Select Size</text>
+    <rect x="16" y="642" width="44" height="44" rx="10" fill="#F5F5F5" stroke="#E0E0E0" stroke-width="1"/>
+    <text x="38" y="669" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="500" fill="#111111">XS</text>
+    <rect x="68" y="642" width="44" height="44" rx="10" fill="#111111"/>
+    <text x="90" y="669" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF">S</text>
+    <rect x="120" y="642" width="44" height="44" rx="10" fill="#F5F5F5" stroke="#E0E0E0" stroke-width="1"/>
+    <text x="142" y="669" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="500" fill="#111111">M</text>
+    <rect x="172" y="642" width="44" height="44" rx="10" fill="#F5F5F5" stroke="#E0E0E0" stroke-width="1"/>
+    <text x="194" y="669" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="500" fill="#111111">L</text>
+    <!-- ADD TO CART Button -->
+    <rect x="16" y="720" width="343" height="48" rx="24" fill="#111111"/>
+    <text x="187.5" y="749" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF">ADD TO CART</text>
+  </g>
+
+  
+  <g id="screen-06-cart" transform="translate(2115, 90)">
+    <!-- Phone Frame -->
+    <rect x="0" y="0" width="375" height="812" rx="42" ry="42" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+    <!-- Dynamic Island -->
+    <rect x="132.5" y="10" width="110" height="28" rx="14" fill="#111111"/>
+    <!-- Status Bar -->
+    <text x="24" y="54" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">9:41</text>
+    <!-- Signal icons (simplified) -->
+    <rect x="305" y="44" width="14" height="8" rx="2" fill="none" stroke="#111111" stroke-width="1"/>
+    <rect x="307" y="46" width="8" height="4" rx="1" fill="#111111"/>
+    <rect x="287" y="46" width="3" height="6" rx="1" fill="#111111"/>
+    <rect x="292" y="44" width="3" height="8" rx="1" fill="#111111"/>
+    <rect x="297" y="42" width="3" height="10" rx="1" fill="#111111"/>
+    <rect x="302" y="40" width="3" height="12" rx="1" fill="#111111"/>
+    <!-- Home Indicator -->
+    <rect x="127.5" y="794" width="120" height="4" rx="2" fill="#111111"/>
+    <!-- Screen Label -->
+    <text x="187.5" y="834" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111">Cart Screen</text>
+    <!-- Content: Cart Screen -->
+    <rect x="1" y="62" width="373" height="749" fill="#FFFFFF"/>
+    <!-- Header -->
+    <text x="187.5" y="90" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="18" font-weight="600" fill="#111111">My Cart</text>
+    <text x="187.5" y="108" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="12" fill="#999">2 items</text>
+    <!-- Cart Item 1 -->
+    <rect x="16" y="120" width="343" height="120" rx="12" fill="#FFFFFF" stroke="#F0F0F0" stroke-width="1"/>
+    <rect x="24" y="128" width="80" height="104" rx="8" fill="#D9C6B0" opacity="0.5"/>
+    <text x="64" y="184" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="16" fill="#CCC">IMG</text>
+    <text x="116" y="148" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="500" fill="#111111">Oversized Blazer</text>
+    <text x="116" y="166" font-family="Poppins, Arial, sans-serif" font-size="11" fill="#999">Black • S</text>
+    <text x="116" y="186" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111">₹4,990</text>
+    <!-- Qty controls -->
+    <rect x="116" y="196" width="28" height="28" rx="8" fill="#F5F5F5"/>
+    <text x="130" y="215" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="14" fill="#111111">−</text>
+    <text x="158" y="214" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111">1</text>
+    <rect x="174" y="196" width="28" height="28" rx="8" fill="#F5F5F5"/>
+    <text x="188" y="215" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="14" fill="#111111">+</text>
+    <!-- Cart Item 2 -->
+    <rect x="16" y="252" width="343" height="120" rx="12" fill="#FFFFFF" stroke="#F0F0F0" stroke-width="1"/>
+    <rect x="24" y="260" width="80" height="104" rx="8" fill="#CBB89D" opacity="0.4"/>
+    <text x="64" y="316" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="16" fill="#CCC">IMG</text>
+    <text x="116" y="280" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="500" fill="#111111">Silk Midi Dress</text>
+    <text x="116" y="298" font-family="Poppins, Arial, sans-serif" font-size="11" fill="#999">White • M</text>
+    <text x="116" y="318" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111">₹5,990</text>
+    <rect x="116" y="328" width="28" height="28" rx="8" fill="#F5F5F5"/>
+    <text x="130" y="347" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="14" fill="#111111">−</text>
+    <text x="158" y="346" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111">1</text>
+    <rect x="174" y="328" width="28" height="28" rx="8" fill="#F5F5F5"/>
+    <text x="188" y="347" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="14" fill="#111111">+</text>
+    <!-- Coupon -->
+    <rect x="16" y="392" width="343" height="44" rx="10" fill="#F5F5F5"/>
+    <text x="32" y="419" font-family="Poppins, Arial, sans-serif" font-size="12" fill="#999">Enter coupon code</text>
+    <rect x="279" y="400" width="72" height="28" rx="14" fill="#111111"/>
+    <text x="315" y="419" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Apply</text>
+    <!-- Price Breakdown -->
+    <line x1="16" y1="456" x2="359" y2="456" stroke="#F0F0F0" stroke-width="1"/>
+    <text x="16" y="480" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#666">Subtotal</text>
+    <text x="359" y="480" text-anchor="end" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#111111">₹10,980</text>
+    <text x="16" y="504" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#666">Discount</text>
+    <text x="359" y="504" text-anchor="end" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#22C55E">-₹500</text>
+    <text x="16" y="528" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#666">Delivery</text>
+    <text x="359" y="528" text-anchor="end" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#22C55E">FREE</text>
+    <line x1="16" y1="544" x2="359" y2="544" stroke="#111111" stroke-width="1.5"/>
+    <text x="16" y="568" font-family="Poppins, Arial, sans-serif" font-size="16" font-weight="700" fill="#111111">Total</text>
+    <text x="359" y="568" text-anchor="end" font-family="Poppins, Arial, sans-serif" font-size="16" font-weight="700" fill="#111111">₹10,480</text>
+    <!-- CHECKOUT Button -->
+    <rect x="16" y="600" width="343" height="52" rx="26" fill="#111111"/>
+    <text x="187.5" y="631" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF">CHECKOUT → ₹10,480</text>
+  </g>
+
+  
+  <g id="screen-07-checkout" transform="translate(2530, 90)">
+    <!-- Phone Frame -->
+    <rect x="0" y="0" width="375" height="812" rx="42" ry="42" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+    <!-- Dynamic Island -->
+    <rect x="132.5" y="10" width="110" height="28" rx="14" fill="#111111"/>
+    <!-- Status Bar -->
+    <text x="24" y="54" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">9:41</text>
+    <!-- Signal icons (simplified) -->
+    <rect x="305" y="44" width="14" height="8" rx="2" fill="none" stroke="#111111" stroke-width="1"/>
+    <rect x="307" y="46" width="8" height="4" rx="1" fill="#111111"/>
+    <rect x="287" y="46" width="3" height="6" rx="1" fill="#111111"/>
+    <rect x="292" y="44" width="3" height="8" rx="1" fill="#111111"/>
+    <rect x="297" y="42" width="3" height="10" rx="1" fill="#111111"/>
+    <rect x="302" y="40" width="3" height="12" rx="1" fill="#111111"/>
+    <!-- Home Indicator -->
+    <rect x="127.5" y="794" width="120" height="4" rx="2" fill="#111111"/>
+    <!-- Screen Label -->
+    <text x="187.5" y="834" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111">Checkout Screen</text>
+    <!-- Content: Checkout Screen -->
+    <rect x="1" y="62" width="373" height="749" fill="#FFFFFF"/>
+    <!-- Header -->
+    <path d="M24 82 L16 90 L24 98" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="16" y1="90" x2="34" y2="90" stroke="#111111" stroke-width="2" stroke-linecap="round"/>
+    <text x="44" y="94" font-family="Poppins, Arial, sans-serif" font-size="18" font-weight="600" fill="#111111">Checkout</text>
+    <!-- Progress Stepper -->
+    <circle cx="80" cy="130" r="14" fill="#111111"/>
+    <text x="80" y="135" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="10" font-weight="600" fill="#FFFFFF">1</text>
+    <line x1="94" y1="130" x2="150" y2="130" stroke="#111111" stroke-width="2"/>
+    <circle cx="165" cy="130" r="14" fill="#F5F5F5" stroke="#111111" stroke-width="1.5"/>
+    <text x="165" y="135" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="10" font-weight="500" fill="#111111">2</text>
+    <line x1="179" y1="130" x2="235" y2="130" stroke="#E0E0E0" stroke-width="2"/>
+    <circle cx="250" cy="130" r="14" fill="#F5F5F5" stroke="#E0E0E0" stroke-width="1.5"/>
+    <text x="250" y="135" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#999">3</text>
+    <text x="80" y="156" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="9" font-weight="500" fill="#111111">Address</text>
+    <text x="165" y="156" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="9" fill="#999">Delivery</text>
+    <text x="250" y="156" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="9" fill="#999">Payment</text>
+    <!-- Shipping Address Card -->
+    <text x="16" y="184" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111">Shipping Address</text>
+    <rect x="16" y="194" width="343" height="100" rx="12" fill="#F5F5F5" stroke="#CBB89D" stroke-width="1.5"/>
+    <circle cx="36" cy="218" r="10" fill="#CBB89D"/>
+    <path d="M36 212 C36 210 34 208 32 210 L30 212 L30 216 Q30 220 36 224 Q42 220 42 216 L42 212 L40 210 C38 208 36 210 36 212" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+    <text x="52" y="222" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111">Home</text>
+    <text x="343" y="222" text-anchor="end" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#CBB89D">Default</text>
+    <text x="32" y="246" font-family="Poppins, Arial, sans-serif" font-size="11" fill="#666">123 Fashion Street, Bandra West</text>
+    <text x="32" y="264" font-family="Poppins, Arial, sans-serif" font-size="11" fill="#666">Mumbai, Maharashtra 400050</text>
+    <text x="32" y="282" font-family="Poppins, Arial, sans-serif" font-size="11" fill="#666">+91 98765 43210</text>
+    <!-- Delivery Method -->
+    <text x="16" y="320" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111">Delivery Method</text>
+    <!-- Standard -->
+    <rect x="16" y="332" width="343" height="56" rx="12" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+    <circle cx="36" cy="360" r="10" fill="#111111"/>
+    <path d="M32 360 L35 363 L40 357" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="54" y="354" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="500" fill="#111111">Standard Delivery</text>
+    <text x="54" y="370" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#999">5-7 business days</text>
+    <text x="351" y="362" text-anchor="end" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#22C55E">FREE</text>
+    <!-- Express -->
+    <rect x="16" y="398" width="343" height="56" rx="12" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="1"/>
+    <circle cx="36" cy="426" r="10" fill="none" stroke="#E0E0E0" stroke-width="1.5"/>
+    <text x="54" y="420" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="500" fill="#111111">Express Delivery</text>
+    <text x="54" y="436" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#999">2-3 business days</text>
+    <text x="351" y="428" text-anchor="end" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">₹199</text>
+    <!-- Order Summary -->
+    <text x="16" y="484" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111">Order Summary</text>
+    <rect x="16" y="494" width="343" height="100" rx="12" fill="#F5F5F5"/>
+    <text x="32" y="518" font-family="Poppins, Arial, sans-serif" font-size="12" fill="#666">2 items</text>
+    <text x="343" y="518" text-anchor="end" font-family="Poppins, Arial, sans-serif" font-size="12" fill="#111111">₹10,980</text>
+    <text x="32" y="540" font-family="Poppins, Arial, sans-serif" font-size="12" fill="#666">Discount</text>
+    <text x="343" y="540" text-anchor="end" font-family="Poppins, Arial, sans-serif" font-size="12" fill="#22C55E">-₹500</text>
+    <text x="32" y="562" font-family="Poppins, Arial, sans-serif" font-size="12" fill="#666">Delivery</text>
+    <text x="343" y="562" text-anchor="end" font-family="Poppins, Arial, sans-serif" font-size="12" fill="#22C55E">FREE</text>
+    <line x1="32" y1="572" x2="343" y2="572" stroke="#DDD" stroke-width="1"/>
+    <text x="32" y="588" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="700" fill="#111111">Total</text>
+    <text x="343" y="588" text-anchor="end" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="700" fill="#111111">₹10,480</text>
+    <!-- Continue Button -->
+    <rect x="16" y="620" width="343" height="52" rx="26" fill="#111111"/>
+    <text x="187.5" y="651" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF">CONTINUE TO PAYMENT</text>
+  </g>
+
+  
+  <g id="screen-08-payment" transform="translate(2945, 90)">
+    <!-- Phone Frame -->
+    <rect x="0" y="0" width="375" height="812" rx="42" ry="42" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+    <!-- Dynamic Island -->
+    <rect x="132.5" y="10" width="110" height="28" rx="14" fill="#111111"/>
+    <!-- Status Bar -->
+    <text x="24" y="54" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">9:41</text>
+    <!-- Signal icons (simplified) -->
+    <rect x="305" y="44" width="14" height="8" rx="2" fill="none" stroke="#111111" stroke-width="1"/>
+    <rect x="307" y="46" width="8" height="4" rx="1" fill="#111111"/>
+    <rect x="287" y="46" width="3" height="6" rx="1" fill="#111111"/>
+    <rect x="292" y="44" width="3" height="8" rx="1" fill="#111111"/>
+    <rect x="297" y="42" width="3" height="10" rx="1" fill="#111111"/>
+    <rect x="302" y="40" width="3" height="12" rx="1" fill="#111111"/>
+    <!-- Home Indicator -->
+    <rect x="127.5" y="794" width="120" height="4" rx="2" fill="#111111"/>
+    <!-- Screen Label -->
+    <text x="187.5" y="834" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111">Payment Screen</text>
+    <!-- Content: Payment Screen -->
+    <rect x="1" y="62" width="373" height="749" fill="#FFFFFF"/>
+    <!-- Header -->
+    <path d="M24 82 L16 90 L24 98" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="16" y1="90" x2="34" y2="90" stroke="#111111" stroke-width="2" stroke-linecap="round"/>
+    <text x="44" y="94" font-family="Poppins, Arial, sans-serif" font-size="18" font-weight="600" fill="#111111">Payment</text>
+    <!-- UPI Option (selected) -->
+    <rect x="16" y="118" width="343" height="64" rx="12" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+    <circle cx="40" cy="150" r="12" fill="#111111"/>
+    <path d="M36 150 L39 153 L45 147" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="62" y="144" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111">UPI</text>
+    <text x="62" y="162" font-family="Poppins, Arial, sans-serif" font-size="11" fill="#999">Google Pay, PhonePe, Paytm</text>
+    <!-- Card Option -->
+    <rect x="16" y="192" width="343" height="64" rx="12" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="1"/>
+    <circle cx="40" cy="224" r="12" fill="none" stroke="#E0E0E0" stroke-width="1.5"/>
+    <text x="62" y="218" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="500" fill="#111111">Credit/Debit Card</text>
+    <text x="62" y="236" font-family="Poppins, Arial, sans-serif" font-size="11" fill="#999">Visa, Mastercard, Rupay</text>
+    <!-- Wallet Option -->
+    <rect x="16" y="266" width="343" height="64" rx="12" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="1"/>
+    <circle cx="40" cy="298" r="12" fill="none" stroke="#E0E0E0" stroke-width="1.5"/>
+    <text x="62" y="292" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="500" fill="#111111">Wallet</text>
+    <text x="62" y="310" font-family="Poppins, Arial, sans-serif" font-size="11" fill="#999">Amazon Pay, Mobikwik</text>
+    <!-- COD Option -->
+    <rect x="16" y="340" width="343" height="64" rx="12" fill="#FFFFFF" stroke="#E0E0E0" stroke-width="1"/>
+    <circle cx="40" cy="372" r="12" fill="none" stroke="#E0E0E0" stroke-width="1.5"/>
+    <text x="62" y="366" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="500" fill="#111111">Cash on Delivery</text>
+    <text x="62" y="384" font-family="Poppins, Arial, sans-serif" font-size="11" fill="#999">Pay when you receive</text>
+    <!-- Security Badge -->
+    <rect x="16" y="428" width="343" height="48" rx="12" fill="#F5F5F5"/>
+    <path d="M40 440 L40 460 Q40 468 52 472 Q64 468 64 460 L64 440 Q56 436 52 436 Q48 436 40 440 Z" fill="none" stroke="#CBB89D" stroke-width="1.5"/>
+    <path d="M48 454 L52 458 L58 450" fill="none" stroke="#CBB89D" stroke-width="1.5"/>
+    <text x="76" y="450" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="600" fill="#111111">100% Secure Payment</text>
+    <text x="76" y="466" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#999">Your payment info is encrypted</text>
+    <!-- Total -->
+    <line x1="16" y1="500" x2="359" y2="500" stroke="#F0F0F0" stroke-width="1"/>
+    <text x="16" y="528" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="700" fill="#111111">Total: ₹10,480</text>
+    <!-- PAY Button -->
+    <rect x="16" y="552" width="343" height="52" rx="26" fill="#111111"/>
+    <text x="187.5" y="583" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF">PAY ₹10,480</text>
+  </g>
+
+  
+  <g id="screen-09-order-success" transform="translate(3360, 90)">
+    <!-- Phone Frame -->
+    <rect x="0" y="0" width="375" height="812" rx="42" ry="42" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+    <!-- Dynamic Island -->
+    <rect x="132.5" y="10" width="110" height="28" rx="14" fill="#111111"/>
+    <!-- Status Bar -->
+    <text x="24" y="54" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">9:41</text>
+    <!-- Signal icons (simplified) -->
+    <rect x="305" y="44" width="14" height="8" rx="2" fill="none" stroke="#111111" stroke-width="1"/>
+    <rect x="307" y="46" width="8" height="4" rx="1" fill="#111111"/>
+    <rect x="287" y="46" width="3" height="6" rx="1" fill="#111111"/>
+    <rect x="292" y="44" width="3" height="8" rx="1" fill="#111111"/>
+    <rect x="297" y="42" width="3" height="10" rx="1" fill="#111111"/>
+    <rect x="302" y="40" width="3" height="12" rx="1" fill="#111111"/>
+    <!-- Home Indicator -->
+    <rect x="127.5" y="794" width="120" height="4" rx="2" fill="#111111"/>
+    <!-- Screen Label -->
+    <text x="187.5" y="834" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111">Order Success</text>
+    <!-- Content: Order Success -->
+    <rect x="1" y="62" width="373" height="749" fill="#FFFFFF"/>
+    <!-- Success Check Circle -->
+    <circle cx="187.5" cy="160" r="44" fill="#22C55E" opacity="0.12"/>
+    <circle cx="187.5" cy="160" r="32" fill="#22C55E"/>
+    <path d="M175.5 160 L183.5 168 L199.5 150" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Success Text -->
+    <text x="187.5" y="220" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="700" fill="#111111">Order Placed!</text>
+    <text x="187.5" y="246" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#999">Your order #ZR-2024-8847 has been</text>
+    <text x="187.5" y="264" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" fill="#999">placed successfully</text>
+    <!-- Order Tracking Timeline -->
+    <rect x="40" y="290" width="295" height="200" rx="12" fill="#F5F5F5"/>
+    <line x1="64" y1="310" x2="64" y2="470" stroke="#CBB89D" stroke-width="2"/>
+    <!-- Step 1: Ordered (active) -->
+    <circle cx="64" cy="310" r="8" fill="#22C55E"/>
+    <path d="M60 310 L63 313 L69 307" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="82" y="314" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">Order Confirmed</text>
+    <text x="82" y="330" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#999">Today, 2:30 PM</text>
+    <!-- Step 2: Processing -->
+    <circle cx="64" cy="362" r="6" fill="#CBB89D"/>
+    <text x="82" y="366" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="500" fill="#666">Processing</text>
+    <!-- Step 3: Shipped -->
+    <circle cx="64" cy="402" r="6" fill="#DDD"/>
+    <text x="82" y="406" font-family="Poppins, Arial, sans-serif" font-size="12" fill="#999">Shipped</text>
+    <!-- Step 4: Delivered -->
+    <circle cx="64" cy="442" r="6" fill="#DDD"/>
+    <text x="82" y="446" font-family="Poppins, Arial, sans-serif" font-size="12" fill="#999">Delivered</text>
+    <!-- Illustration -->
+    <rect x="60" y="510" width="255" height="80" rx="12" fill="#D9C6B0" opacity="0.3"/>
+    <text x="187.5" y="556" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="28" fill="#CCC">📦</text>
+    <!-- Buttons -->
+    <rect x="16" y="620" width="343" height="48" rx="24" fill="#111111"/>
+    <text x="187.5" y="649" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF">Track Order</text>
+    <rect x="16" y="680" width="343" height="48" rx="24" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"/>
+    <text x="187.5" y="709" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111">Continue Shopping</text>
+  </g>
+
+  
+  <g id="screen-10-profile" transform="translate(3775, 90)">
+    <!-- Phone Frame -->
+    <rect x="0" y="0" width="375" height="812" rx="42" ry="42" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+    <!-- Dynamic Island -->
+    <rect x="132.5" y="10" width="110" height="28" rx="14" fill="#111111"/>
+    <!-- Status Bar -->
+    <text x="24" y="54" font-family="Poppins, Arial, sans-serif" font-size="12" font-weight="600" fill="#111111">9:41</text>
+    <!-- Signal icons (simplified) -->
+    <rect x="305" y="44" width="14" height="8" rx="2" fill="none" stroke="#111111" stroke-width="1"/>
+    <rect x="307" y="46" width="8" height="4" rx="1" fill="#111111"/>
+    <rect x="287" y="46" width="3" height="6" rx="1" fill="#111111"/>
+    <rect x="292" y="44" width="3" height="8" rx="1" fill="#111111"/>
+    <rect x="297" y="42" width="3" height="10" rx="1" fill="#111111"/>
+    <rect x="302" y="40" width="3" height="12" rx="1" fill="#111111"/>
+    <!-- Home Indicator -->
+    <rect x="127.5" y="794" width="120" height="4" rx="2" fill="#111111"/>
+    <!-- Screen Label -->
+    <text x="187.5" y="834" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111">Profile Screen</text>
+    <!-- Content: Profile Screen -->
+    <rect x="1" y="62" width="373" height="749" fill="#FFFFFF"/>
+    <!-- Header -->
+    <text x="187.5" y="90" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="18" font-weight="600" fill="#111111">Profile</text>
+    <!-- Avatar -->
+    <circle cx="187.5" cy="146" r="40" fill="#D9C6B0"/>
+    <circle cx="187.5" cy="146" r="40" fill="#DDD" opacity="0.5"/>
+    <circle cx="187.5" cy="134" r="12" fill="#BBB"/>
+    <path d="M167.5 160 Q187.5 172 207.5 160" fill="#BBB"/>
+    <!-- Camera icon on avatar -->
+    <circle cx="215.5" cy="174" r="12" fill="#111111"/>
+    <rect x="209.5" y="170" width="12" height="8" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+    <circle cx="215.5" cy="174" r="3" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+    <!-- Name & Email -->
+    <text x="187.5" y="210" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="18" font-weight="600" fill="#111111">Priya Sharma</text>
+    <text x="187.5" y="230" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="12" fill="#999">priya.sharma@email.com</text>
+    <!-- Menu Items -->
+    <rect x="16" y="254" width="343" height="50" rx="12" fill="#F5F5F5"/>
+    <rect x="28" y="268" width="20" height="16" rx="2" fill="none" stroke="#666" stroke-width="1.2"/>
+    <line x1="28" y1="274" x2="48" y2="274" stroke="#666" stroke-width="1"/>
+    <text x="56" y="283" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="500" fill="#111111">My Orders</text>
+    <path d="M339 277 L345 283 L351 277" fill="none" stroke="#CCC" stroke-width="1.5"/>
+
+    <rect x="16" y="312" width="343" height="50" rx="12" fill="#F5F5F5"/>
+    <circle cx="38" cy="337" r="9" fill="none" stroke="#666" stroke-width="1.2"/>
+    <path d="M34 337 L38 341 L44 333" fill="none" stroke="#666" stroke-width="1.2"/>
+    <text x="56" y="341" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="500" fill="#111111">My Addresses</text>
+    <path d="M339 337 L345 343 L351 337" fill="none" stroke="#CCC" stroke-width="1.5"/>
+
+    <rect x="16" y="370" width="343" height="50" rx="12" fill="#F5F5F5"/>
+    <path d="M38 392 C36 386 30 386 30 392 C30 398 38 402 38 402 C38 402 46 398 46 392 C46 386 40 386 38 392" fill="none" stroke="#666" stroke-width="1.2"/>
+    <text x="56" y="399" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="500" fill="#111111">Wishlist</text>
+    <path d="M339 395 L345 401 L351 395" fill="none" stroke="#CCC" stroke-width="1.5"/>
+
+    <rect x="16" y="428" width="343" height="50" rx="12" fill="#F5F5F5"/>
+    <circle cx="38" cy="453" r="9" fill="none" stroke="#666" stroke-width="1.2"/>
+    <circle cx="38" cy="453" r="3" fill="#666"/>
+    <text x="56" y="457" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="500" fill="#111111">Settings</text>
+    <path d="M339 453 L345 459 L351 453" fill="none" stroke="#CCC" stroke-width="1.5"/>
+
+    <rect x="16" y="486" width="343" height="50" rx="12" fill="#F5F5F5"/>
+    <circle cx="38" cy="511" r="9" fill="none" stroke="#666" stroke-width="1.2"/>
+    <text x="38" y="515" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="10" font-weight="600" fill="#666">?</text>
+    <text x="56" y="515" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="500" fill="#111111">Help & Support</text>
+    <path d="M339 511 L345 517 L351 511" fill="none" stroke="#CCC" stroke-width="1.5"/>
+
+    <!-- Logout Button -->
+    <rect x="16" y="560" width="343" height="48" rx="24" fill="#FFFFFF" stroke="#E53E3E" stroke-width="1.5"/>
+    <text x="187.5" y="589" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="14" font-weight="600" fill="#E53E3E">Logout</text>
+  </g>
+
+  <!-- Footer: Color Palette Reference -->
+  <g transform="translate(40, 922)">
+    <text x="0" y="0" font-family="Poppins, Arial, sans-serif" font-size="11" font-weight="600" fill="#8E8E8E">Design System:</text>
+    <rect x="100" y="-10" width="20" height="20" rx="4" fill="#111111"/>
+    <text x="126" y="4" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#8E8E8E">#111111</text>
+    <rect x="190" y="-10" width="20" height="20" rx="4" fill="#FFFFFF" stroke="#DDD" stroke-width="0.5"/>
+    <text x="216" y="4" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#8E8E8E">#FFFFFF</text>
+    <rect x="280" y="-10" width="20" height="20" rx="4" fill="#D9C6B0"/>
+    <text x="306" y="4" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#8E8E8E">#D9C6B0</text>
+    <rect x="370" y="-10" width="20" height="20" rx="4" fill="#F5F5F5" stroke="#DDD" stroke-width="0.5"/>
+    <text x="396" y="4" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#8E8E8E">#F5F5F5</text>
+    <rect x="460" y="-10" width="20" height="20" rx="4" fill="#CBB89D"/>
+    <text x="486" y="4" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#8E8E8E">#CBB89D</text>
+    <rect x="550" y="-10" width="20" height="20" rx="4" fill="#8E8E8E"/>
+    <text x="576" y="4" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#8E8E8E">#8E8E8E</text>
+    <rect x="640" y="-10" width="20" height="20" rx="4" fill="#F0F0F0" stroke="#DDD" stroke-width="0.5"/>
+    <text x="666" y="4" font-family="Poppins, Arial, sans-serif" font-size="10" fill="#8E8E8E">#F0F0F0</text>
+  </g>
+</svg>
