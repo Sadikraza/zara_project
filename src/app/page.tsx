@@ -394,6 +394,44 @@ function SplashScreen({ theme }: { theme: ThemeType }) {
   )
 }
 
+// ─── FLASH SALE TIMER ─────────────────────────────────────────────────────
+function FlashSaleTimer() {
+  const [timeLeft, setTimeLeft] = useState({ hours: 5, minutes: 42, seconds: 18 })
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(prev => {
+        let { hours, minutes, seconds } = prev
+        seconds--
+        if (seconds < 0) { seconds = 59; minutes-- }
+        if (minutes < 0) { minutes = 59; hours-- }
+        if (hours < 0) { hours = 23; minutes = 59; seconds = 59 }
+        return { hours, minutes, seconds }
+      })
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const pad = (n: number) => n.toString().padStart(2, '0')
+  return (
+    <div style={{ display: 'flex', gap: 4 }}>
+      {[
+        { val: pad(timeLeft.hours), label: 'H' },
+        { val: pad(timeLeft.minutes), label: 'M' },
+        { val: pad(timeLeft.seconds), label: 'S' },
+      ].map((t, i) => (
+        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <div style={{
+            backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 4, padding: '2px 5px',
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, fontWeight: 700, color: '#FFFFFF',
+            minWidth: 20, textAlign: 'center',
+          }}>{t.val}</div>
+          <span style={{ fontSize: 8, color: 'rgba(255,255,255,0.5)', fontWeight: 500 }}>{t.label}</span>
+          {i < 2 && <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: 10, margin: '0 1px' }}>:</span>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 // ─── 2. HOME SCREEN ────────────────────────────────────────────────────────
 function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, theme, recentlyViewed, showNotifications, setShowNotifications, showToast }: {
   onNavigate: (s: string) => void
@@ -421,111 +459,156 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
       {/* Pull-to-Refresh Indicator */}
       <PullRefreshIndicator />
 
+      {/* Zara Club Loyalty Bar */}
+      <div className="smooth-theme-transition" style={{ padding: '8px 16px', backgroundColor: darkModeHelper(theme, 'rgba(17,17,17,0.6)', 'rgba(245,242,237,0.9)'), display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ width: 28, height: 28, borderRadius: 14, background: 'linear-gradient(135deg, #CBB89D, #D9C6B0)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 8px rgba(203,184,157,0.3)' }}>
+            <Icons.Gift size={14} color="#FFFFFF" />
+          </div>
+          <div>
+            <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 11, fontWeight: 700, color: theme.text, letterSpacing: 0.3 }}>ZARA CLUB</div>
+            <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 9, color: theme.textSecondary, letterSpacing: 0.2 }}>Gold Member • 2,450 pts</div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ width: 60, height: 4, borderRadius: 2, backgroundColor: theme.border, overflow: 'hidden' }}>
+            <div style={{ width: '72%', height: '100%', background: 'linear-gradient(90deg, #CBB89D, #D9C6B0)', borderRadius: 2 }} />
+          </div>
+          <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 8, color: '#CBB89D', fontWeight: 600 }}>550 to Platinum</span>
+        </div>
+      </div>
+
       {/* Search Bar + Wishlist Icon + Bell */}
-      <div className="glassmorphism smooth-theme-transition" style={{ padding: '12px 16px', position: 'sticky', top: 0, backgroundColor: darkModeHelper(theme, 'rgba(17,17,17,0.85)', 'rgba(255,255,255,0.85)'), zIndex: 50, display: 'flex', gap: 10 }}>
+      <div className="glassmorphism smooth-theme-transition" style={{ padding: '12px 16px', position: 'sticky', top: 0, backgroundColor: darkModeHelper(theme, 'rgba(17,17,17,0.92)', 'rgba(255,255,255,0.92)'), zIndex: 50, display: 'flex', gap: 12, boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
         <div onClick={() => onNavigate('search')} style={{
           display: 'flex', alignItems: 'center', gap: 10,
-          backgroundColor: theme.surface, borderRadius: 24, padding: '10px 16px',
-          cursor: 'pointer', flex: 1, border: `1px solid ${theme.border}`,
+          backgroundColor: theme.surface, borderRadius: 28, padding: '11px 18px',
+          cursor: 'pointer', flex: 1, border: `1.5px solid ${theme.border}`,
+          transition: 'border-color 0.2s, box-shadow 0.2s',
         }}>
           <Icons.Search size={18} color={theme.textSecondary} />
-          <span style={{ fontSize: 14, color: theme.text, opacity: 0.5, fontFamily: 'var(--font-poppins), Poppins, sans-serif' }}>Search for products...</span>
+          <span style={{ fontSize: 13, color: theme.text, opacity: 0.7, fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontWeight: 400 }}>Search for products...</span>
         </div>
         <div onClick={() => setShowNotifications(!showNotifications)} style={{
-          width: 44, height: 44, borderRadius: 22,
+          width: 46, height: 46, borderRadius: 23,
           backgroundColor: theme.surface, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          cursor: 'pointer', position: 'relative', border: `1px solid ${theme.border}`,
+          cursor: 'pointer', position: 'relative', border: `1.5px solid ${theme.border}`,
+          transition: 'transform 0.2s, box-shadow 0.2s', boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
         }}>
           <Icons.Bell size={20} color={theme.textSecondary} />
           <div style={{
-            position: 'absolute', top: 6, right: 6,
-            width: 8, height: 8, borderRadius: 4,
+            position: 'absolute', top: 5, right: 5,
+            width: 10, height: 10, borderRadius: 5,
             backgroundColor: '#E53E3E',
             border: `2px solid ${theme.surface}`,
+            boxShadow: '0 0 4px rgba(229,62,62,0.4)',
           }} />
         </div>
         <div onClick={() => onNavigate('wishlist')} style={{
-          width: 44, height: 44, borderRadius: 22,
+          width: 46, height: 46, borderRadius: 23,
           backgroundColor: theme.surface, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          cursor: 'pointer', position: 'relative', border: `1px solid ${theme.border}`,
+          cursor: 'pointer', position: 'relative', border: `1.5px solid ${theme.border}`,
+          transition: 'transform 0.2s, box-shadow 0.2s', boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
         }}>
           <Icons.Heart size={20} color={wishlist.length > 0 ? '#E53E3E' : theme.textSecondary} filled={wishlist.length > 0} />
           {wishlist.length > 0 && (
             <div style={{
               position: 'absolute', top: 2, right: 2,
-              width: 14, height: 14, borderRadius: 7,
+              width: 16, height: 16, borderRadius: 8,
               backgroundColor: '#E53E3E',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 8, fontWeight: 700, color: '#FFF',
+              fontSize: 9, fontWeight: 700, color: '#FFF',
               fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              boxShadow: '0 1px 3px rgba(229,62,62,0.3)',
             }}>{wishlist.length}</div>
           )}
         </div>
       </div>
 
       {/* Hero Banner */}
-      <div style={{ padding: '0 16px', marginBottom: 16 }}>
+      <div style={{ padding: '0 16px', marginBottom: 20 }}>
         <div className="hero-shimmer" style={{
-          position: 'relative', borderRadius: 16, overflow: 'hidden', height: 240,
-          boxShadow: '0 8px 32px rgba(0,0,0,0.15)', border: '2px solid rgba(203,184,157,0.25)',
+          position: 'relative', borderRadius: 20, overflow: 'hidden', height: 260,
+          boxShadow: '0 12px 40px rgba(0,0,0,0.2)', border: '1px solid rgba(203,184,157,0.2)',
         }}>
           <img src={ASSET('hero-banner')} alt="Hero" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           <div className="hero-float" style={{
             position: 'absolute', inset: 0,
-            background: `linear-gradient(145deg, ${theme.heroOverlay} 0%, rgba(0,0,0,0.35) 50%, rgba(0,0,0,0.15) 100%)`,
-            display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '24px',
+            background: `linear-gradient(145deg, ${theme.heroOverlay} 0%, rgba(0,0,0,0.4) 40%, rgba(0,0,0,0.18) 100%)`,
+            display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '24px',
           }}>
             <div style={{
-              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-              fontSize: 28, fontWeight: 700, color: '#FFFFFF', marginBottom: 6, lineHeight: 1.15,
-              letterSpacing: 0.8, textShadow: '0 2px 8px rgba(0,0,0,0.3)',
-            }}>Discover Modern Fashion</div>
-            <div style={{
-              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-              fontSize: 15, fontWeight: 400, color: 'rgba(255,255,255,0.95)', marginBottom: 18,
-              letterSpacing: 0.3, textShadow: '0 1px 4px rgba(0,0,0,0.2)',
-            }}>Curated styles for the season</div>
-            <div style={{
               display: 'inline-flex', alignItems: 'center', gap: 6,
-              background: 'rgba(203,184,157,0.3)', borderRadius: 12, padding: '4px 12px',
-              marginBottom: 14, backdropFilter: 'blur(4px)', border: '1px solid rgba(203,184,157,0.3)',
+              background: 'rgba(203,184,157,0.25)', borderRadius: 16, padding: '5px 14px',
+              marginBottom: 12, backdropFilter: 'blur(4px)', border: '1px solid rgba(203,184,157,0.3)',
+              width: 'fit-content',
             }}>
-              <Icons.Sparkles size={10} color="#D9C6B0" />
-              <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 9, fontWeight: 700, color: '#D9C6B0', letterSpacing: 1.5, textTransform: 'uppercase' }}>NEW ARRIVALS</span>
+              <Icons.Sparkles size={11} color="#D9C6B0" />
+              <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, fontWeight: 700, color: '#D9C6B0', letterSpacing: 1.5, textTransform: 'uppercase' }}>NEW COLLECTION</span>
             </div>
-            <button onClick={() => onNavigate('listing')} className="btn-press btn-ripple" style={{
+            <div style={{
               fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-              background: 'linear-gradient(135deg, #111111, #2a2a2a)', color: '#FFFFFF', border: '1px solid rgba(203,184,157,0.3)',
-              padding: '11px 32px', borderRadius: 24, fontSize: 12, fontWeight: 700,
-              cursor: 'pointer', alignSelf: 'flex-start',
-              boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
-              letterSpacing: 1.5,
-              transition: 'all 0.3s ease',
-            }}>SHOP NOW</button>
+              fontSize: 30, fontWeight: 700, color: '#FFFFFF', marginBottom: 8, lineHeight: 1.1,
+              letterSpacing: 0.5, textShadow: '0 3px 12px rgba(0,0,0,0.4)',
+            }}>Discover Modern<br/>Fashion</div>
+            <div style={{
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              fontSize: 14, fontWeight: 400, color: 'rgba(255,255,255,0.9)', marginBottom: 20,
+              letterSpacing: 0.5, textShadow: '0 1px 4px rgba(0,0,0,0.3)',
+            }}>Curated styles for the season</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <button onClick={() => onNavigate('listing')} className="btn-press btn-ripple hero-cta-glow" style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                background: '#FFFFFF', color: '#111111', border: 'none',
+                padding: '13px 36px', borderRadius: 28, fontSize: 13, fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
+                letterSpacing: 1.5,
+                transition: 'all 0.3s ease',
+              }}>SHOP NOW</button>
+              <button onClick={() => onNavigate('listing')} className="btn-press" style={{
+                fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                background: 'transparent', color: '#FFFFFF', border: '1.5px solid rgba(255,255,255,0.5)',
+                padding: '12px 24px', borderRadius: 28, fontSize: 12, fontWeight: 500,
+                cursor: 'pointer',
+                letterSpacing: 0.5,
+                transition: 'all 0.3s ease',
+                backdropFilter: 'blur(4px)',
+              }}>EXPLORE</button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Promotional Banner Carousel */}
-      <div style={{ padding: '0 16px', marginBottom: 16, marginTop: 4 }}>
+      {/* Flash Sale Countdown + Promotional Banner Carousel */}
+      <div style={{ padding: '0 16px', marginBottom: 20, marginTop: 4 }}>
         <div className="banner-carousel" style={{
-          background: promoBanners[activeBanner].bg, borderRadius: 12, padding: '12px 16px',
-          display: 'flex', alignItems: 'center', gap: 10,
-          boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
+          background: promoBanners[activeBanner].bg, borderRadius: 14, padding: '14px 18px',
+          display: 'flex', alignItems: 'center', gap: 12,
+          boxShadow: '0 6px 20px rgba(0,0,0,0.15)',
           transition: 'background 0.5s ease',
+          border: '1px solid rgba(255,255,255,0.1)',
         }}>
-          <span style={{ fontSize: 18 }}>{promoBanners[activeBanner].icon}</span>
-          <span key={activeBanner} className="banner-text" style={{
-            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 13, fontWeight: 600, color: '#FFFFFF', flex: 1,
-            letterSpacing: 0.3,
-          }}>{promoBanners[activeBanner].text}</span>
-          <div style={{ display: 'flex', gap: 4 }}>
+          <span style={{ fontSize: 20 }}>{promoBanners[activeBanner].icon}</span>
+          <div style={{ flex: 1 }}>
+            <span key={activeBanner} className="banner-text" style={{
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              fontSize: 13, fontWeight: 600, color: '#FFFFFF',
+              letterSpacing: 0.3, display: 'block',
+            }}>{promoBanners[activeBanner].text}</span>
+            {activeBanner === 2 && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
+                <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 9, color: 'rgba(255,255,255,0.7)', fontWeight: 500 }}>Ends in</span>
+                <FlashSaleTimer />
+              </div>
+            )}
+          </div>
+          <div style={{ display: 'flex', gap: 5 }}>
             {promoBanners.map((_, i) => (
               <div key={i} style={{
-                width: i === activeBanner ? 14 : 5, height: 5, borderRadius: 2.5,
-                backgroundColor: i === activeBanner ? '#FFFFFF' : 'rgba(255,255,255,0.4)',
-                transition: 'all 0.3s ease',
+                width: i === activeBanner ? 16 : 6, height: 6, borderRadius: 3,
+                backgroundColor: i === activeBanner ? '#FFFFFF' : 'rgba(255,255,255,0.35)',
+                transition: 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
               }} />
             ))}
           </div>
@@ -533,36 +616,43 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
       </div>
 
       {/* Style Inspiration */}
-      <div style={{ padding: '0 16px', marginBottom: 16 }}>
+      <div style={{ padding: '0 16px', marginBottom: 20 }}>
         <div style={{
-          position: 'relative', borderRadius: 16, overflow: 'hidden', height: 120,
-          background: 'linear-gradient(135deg, #1a1a2e 0%, #2d2d44 50%, #1a1a2e 100%)',
-          border: '1px solid rgba(203,184,157,0.2)',
+          position: 'relative', borderRadius: 18, overflow: 'hidden', height: 130,
+          background: darkModeHelper(theme, 'linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #1a1a1a 100%)', 'linear-gradient(135deg, #111111 0%, #222222 50%, #111111 100%)'),
+          border: '1px solid rgba(203,184,157,0.25)',
+          boxShadow: '0 6px 24px rgba(0,0,0,0.15)',
         }}>
           <div style={{
-            position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px',
+            position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px',
           }}>
             <div>
-              <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 16, fontWeight: 700, color: '#FFFFFF', marginBottom: 4 }}>Style Inspiration</div>
-              <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 11, color: 'rgba(255,255,255,0.7)', marginBottom: 10 }}>Get curated looks from our stylists</div>
+              <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 18, fontWeight: 700, color: '#FFFFFF', marginBottom: 4, letterSpacing: 0.3 }}>Style Inspiration</div>
+              <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 11, color: 'rgba(255,255,255,0.65)', marginBottom: 12, letterSpacing: 0.2 }}>Curated looks from our stylists</div>
               <div style={{
-                display: 'inline-flex', alignItems: 'center', gap: 4,
-                padding: '6px 14px', borderRadius: 20,
-                backgroundColor: 'rgba(203,184,157,0.2)', border: '1px solid rgba(203,184,157,0.3)',
-                cursor: 'pointer',
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                padding: '8px 18px', borderRadius: 24,
+                backgroundColor: 'rgba(203,184,157,0.15)', border: '1px solid rgba(203,184,157,0.35)',
+                cursor: 'pointer', transition: 'all 0.2s ease',
               }}>
-                <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, fontWeight: 600, color: '#CBB89D', letterSpacing: 0.5 }}>EXPLORE</span>
-                <Icons.ArrowRight size={12} color="#CBB89D" />
+                <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 11, fontWeight: 700, color: '#CBB89D', letterSpacing: 1 }}>EXPLORE</span>
+                <Icons.ArrowRight size={14} color="#CBB89D" />
               </div>
             </div>
-            <div style={{ fontSize: 48, opacity: 0.2 }}>👗</div>
+            <div style={{
+              width: 60, height: 60, borderRadius: 30,
+              background: 'rgba(203,184,157,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              border: '1px solid rgba(203,184,157,0.15)',
+            }}>
+              <Icons.Sparkles size={28} color="rgba(203,184,157,0.4)" />
+            </div>
           </div>
         </div>
       </div>
 
       {/* Categories */}
-      <div style={{ padding: '16px', marginBottom: 16, backgroundColor: theme.surface, borderRadius: 0, borderTop: '2px solid rgba(203,184,157,0.3)', borderBottom: '2px solid rgba(203,184,157,0.3)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+      <div style={{ padding: '20px 16px', marginBottom: 24, backgroundColor: theme.surface, borderTop: '1px solid rgba(203,184,157,0.2)', borderBottom: '1px solid rgba(203,184,157,0.2)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
             fontSize: 18, fontWeight: 600, color: theme.text, letterSpacing: 0.5,
@@ -610,10 +700,10 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
       </div>
 
       {/* Section Divider */}
-      <div style={{ height: 1, background: 'linear-gradient(90deg, transparent, rgba(203,184,157,0.4), transparent)', margin: '0 16px' }} />
+      <div style={{ height: 6, background: 'linear-gradient(180deg, transparent, rgba(203,184,157,0.08), transparent)', margin: '0 0' }} />
 
       {/* Trending Now */}
-      <div className="section-appear" style={{ marginBottom: 24 }}>
+      <div className="section-appear" style={{ marginBottom: 28, marginTop: 4 }}>
         <div style={{ padding: '0 16px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
@@ -634,10 +724,10 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
       </div>
 
       {/* Section Divider */}
-      <div style={{ height: 1, background: 'linear-gradient(90deg, transparent, rgba(203,184,157,0.4), transparent)', margin: '0 16px' }} />
+      <div style={{ height: 6, background: 'linear-gradient(180deg, transparent, rgba(203,184,157,0.08), transparent)', margin: '0 0' }} />
 
       {/* Recommended */}
-      <div className="section-appear" style={{ marginBottom: 24 }}>
+      <div className="section-appear" style={{ marginBottom: 28 }}>
         <div style={{ padding: '0 16px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
@@ -658,10 +748,10 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
       </div>
 
       {/* Section Divider */}
-      <div style={{ height: 1, background: 'linear-gradient(90deg, transparent, rgba(203,184,157,0.5), transparent)', margin: '0 16px' }} />
+      <div style={{ height: 6, background: 'linear-gradient(180deg, transparent, rgba(203,184,157,0.08), transparent)', margin: '0 0' }} />
 
       {/* New Arrivals */}
-      <div className="section-appear" style={{ marginBottom: 24 }}>
+      <div className="section-appear" style={{ marginBottom: 28 }}>
         <div style={{ padding: '0 16px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{
@@ -690,10 +780,10 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
       </div>
 
       {/* Section Divider */}
-      <div style={{ height: 1, background: 'linear-gradient(90deg, transparent, rgba(203,184,157,0.5), transparent)', margin: '0 16px' }} />
+      <div style={{ height: 6, background: 'linear-gradient(180deg, transparent, rgba(203,184,157,0.08), transparent)', margin: '0 0' }} />
 
       {/* Bestsellers */}
-      <div className="section-appear" style={{ marginBottom: 24 }}>
+      <div className="section-appear" style={{ marginBottom: 28 }}>
         <div style={{ padding: '0 16px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
@@ -735,10 +825,10 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
       )}
 
       {/* Section Divider */}
-      {recentlyViewed.length > 0 && <div style={{ height: 1, backgroundColor: theme.border, margin: '0 16px', opacity: 0.5 }} />}
+      {recentlyViewed.length > 0 && <div style={{ height: 6, background: 'linear-gradient(180deg, transparent, rgba(203,184,157,0.08), transparent)', margin: '0 0' }} />}
 
       {/* For You - Personalized Picks */}
-      <div className="section-appear" style={{ marginBottom: 24, borderLeft: '3px solid #CBB89D', marginLeft: 16, paddingLeft: 13 }}>
+      <div className="section-appear" style={{ marginBottom: 28, borderLeft: '3px solid #CBB89D', marginLeft: 16, paddingLeft: 13, marginTop: 4 }}>
         <div style={{ padding: '0 16px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{
@@ -999,10 +1089,11 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, t
         {/* Search Input */}
         <div style={{
           display: 'flex', alignItems: 'center', gap: 10,
-          border: `1.5px solid ${theme.text}`, borderRadius: 12, padding: '12px 16px',
-          marginBottom: 24, transition: 'box-shadow 0.2s',
+          border: `1.5px solid ${theme.border}`, borderRadius: 16, padding: '13px 18px',
+          marginBottom: 24, transition: 'box-shadow 0.2s, border-color 0.2s',
+          backgroundColor: theme.surface, boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
         }}>
-          <Icons.Search size={18} color={theme.text} />
+          <Icons.Search size={18} color={theme.textSecondary} />
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
@@ -1015,8 +1106,8 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, t
               backgroundColor: 'transparent', color: theme.text,
             }}
           />
-          <div onClick={() => { showToast('Voice search coming soon!', 'info') }} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
-            <Icons.Mic size={18} color={theme.textSecondary} />
+          <div onClick={() => { showToast('Voice search coming soon!', 'info') }} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(203,184,157,0.12)', transition: 'background-color 0.2s' }}>
+            <Icons.Mic size={16} color="#CBB89D" />
           </div>
           {query && <div onClick={handleClear} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
             <span style={{ fontSize: 11, color: '#8B7355', fontWeight: 600, fontFamily: 'var(--font-poppins), Poppins, sans-serif' }}>Clear</span>
@@ -1854,6 +1945,52 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon, th
             ))}
           </div>
 
+          {/* Gift Wrapping */}
+          <div style={{ padding: '0 16px 12px' }}>
+            <div className="smooth-theme-transition" style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+              padding: '12px 14px', backgroundColor: theme.surface, borderRadius: 12,
+              border: `1px solid ${theme.border}`,
+              boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ width: 32, height: 32, borderRadius: 10, background: 'linear-gradient(135deg, #CBB89D, #D9C6B0)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Icons.Gift size={16} color="#FFFFFF" />
+                </div>
+                <div>
+                  <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 600, color: theme.text }}>Gift Wrapping</div>
+                  <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, color: theme.textSecondary }}>Add premium gift wrap — ₹149</div>
+                </div>
+              </div>
+              <div style={{
+                width: 42, height: 24, borderRadius: 12, backgroundColor: theme.border,
+                position: 'relative', cursor: 'pointer', transition: 'background-color 0.3s',
+              }}>
+                <div style={{
+                  width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF',
+                  position: 'absolute', top: 2, left: 2,
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
+                  transition: 'transform 0.3s ease',
+                }} />
+              </div>
+            </div>
+          </div>
+
+          {/* Estimated Delivery */}
+          <div style={{ padding: '0 16px 12px' }}>
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: 8,
+              padding: '10px 14px', backgroundColor: 'rgba(34,197,94,0.06)', borderRadius: 10,
+              border: '1px solid rgba(34,197,94,0.15)',
+            }}>
+              <Icons.Truck size={16} color="#22C55E" />
+              <div>
+                <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 11, fontWeight: 600, color: '#22C55E' }}>Estimated Delivery: Jan 2-4</span>
+                <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, color: theme.textSecondary, marginLeft: 6 }}>Free over ₹5,000</span>
+              </div>
+            </div>
+          </div>
+
           {/* Coupon */}
           <div style={{ padding: '0 16px 16px' }}>
             {couponApplied ? (
@@ -2528,6 +2665,42 @@ function ProfileScreen({ onNavigate, theme, darkMode, setDarkMode, wishlistCount
         </div>
       </div>
 
+      {/* Zara Club Loyalty Card */}
+      <div style={{ padding: '0 16px 8px', marginTop: 4 }}>
+        <div style={{
+          background: 'linear-gradient(135deg, #111111 0%, #222222 40%, #1a1a1a 70%, #111111 100%)',
+          borderRadius: 16, padding: '18px 20px', position: 'relative', overflow: 'hidden',
+          border: '1px solid rgba(203,184,157,0.25)',
+          boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+        }}>
+          <div style={{ position: 'absolute', top: -20, right: -20, width: 100, height: 100, borderRadius: 50, background: 'rgba(203,184,157,0.08)' }} />
+          <div style={{ position: 'absolute', bottom: -30, left: -30, width: 80, height: 80, borderRadius: 40, background: 'rgba(203,184,157,0.05)' }} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
+            <div>
+              <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, fontWeight: 700, color: '#CBB89D', letterSpacing: 2, marginBottom: 4 }}>ZARA CLUB</div>
+              <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 16, fontWeight: 600, color: '#FFFFFF' }}>Priya Sharma</div>
+            </div>
+            <div style={{
+              padding: '4px 10px', borderRadius: 12,
+              background: 'linear-gradient(135deg, #CBB89D, #D9C6B0)',
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 9, fontWeight: 700, color: '#111111', letterSpacing: 0.5,
+            }}>GOLD</div>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+            <div>
+              <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 9, color: 'rgba(255,255,255,0.5)', letterSpacing: 0.3, marginBottom: 2 }}>REWARD POINTS</div>
+              <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 22, fontWeight: 700, color: '#CBB89D' }}>2,450</div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 9, color: 'rgba(255,255,255,0.5)', marginBottom: 4 }}>550 pts to Platinum</div>
+              <div style={{ width: 100, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.1)' }}>
+                <div style={{ width: '72%', height: '100%', background: 'linear-gradient(90deg, #CBB89D, #D9C6B0)', borderRadius: 2 }} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Menu Items */}
       <div style={{ padding: '8px 16px' }}>
         {menuItems.map((item, i) => (
@@ -2594,10 +2767,12 @@ function ProfileScreen({ onNavigate, theme, darkMode, setDarkMode, wishlistCount
       {/* Refer & Earn Banner */}
       <div style={{ padding: '0 16px 8px' }}>
         <div style={{
-          background: 'linear-gradient(135deg, #1a1a2e, #2d2d44)', borderRadius: 14, padding: '16px 18px',
+          background: 'linear-gradient(135deg, #111111, #222222)', borderRadius: 14, padding: '16px 18px',
           display: 'flex', alignItems: 'center', gap: 14, position: 'relative', overflow: 'hidden',
+          border: '1px solid rgba(203,184,157,0.2)',
+          boxShadow: '0 4px 16px rgba(0,0,0,0.1)',
         }}>
-          <div style={{ position: 'absolute', right: -10, top: -10, fontSize: 50, opacity: 0.15 }}>🎁</div>
+          <div style={{ position: 'absolute', right: -10, top: -10, width: 60, height: 60, borderRadius: 30, background: 'rgba(203,184,157,0.06)' }} />
           <div style={{
             width: 42, height: 42, borderRadius: 12,
             background: 'linear-gradient(135deg, #CBB89D, #D9C6B0)',
@@ -3827,6 +4002,43 @@ const premiumStyles = `
     background: linear-gradient(90deg, transparent, rgba(203,184,157,0.5), transparent);
     margin: 0 16px;
   }
+  /* Countdown timer digits */
+  .countdown-digit {
+    animation: countUp 0.3s ease forwards;
+  }
+  /* Loyalty bar shimmer */
+  @keyframes loyaltyShimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  .loyalty-bar-shimmer {
+    background-image: linear-gradient(90deg, #CBB89D 0%, #D9C6B0 25%, #CBB89D 50%, #D9C6B0 75%, #CBB89D 100%);
+    background-size: 200% 100%;
+    animation: loyaltyShimmer 3s infinite linear;
+  }
+  /* Premium card hover lift */
+  .premium-card-hover {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  }
+  .premium-card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+  }
+  /* Gift wrap toggle active */
+  .gift-toggle-active {
+    background-color: #CBB89D !important;
+  }
+  .gift-toggle-active > div {
+    transform: translateX(18px) !important;
+  }
+  /* Hero CTA button glow */
+  @keyframes ctaGlow {
+    0%, 100% { box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    50% { box-shadow: 0 4px 28px rgba(0,0,0,0.4), 0 0 16px rgba(203,184,157,0.2); }
+  }
+  .hero-cta-glow {
+    animation: ctaGlow 3s ease-in-out infinite;
+  }
   /* Wishlist add-to-cart button hover */
   .wishlist-cart-btn:hover {
     background-color: theme.text;
@@ -3970,6 +4182,9 @@ export default function Home() {
     else if (screen === 'wishlist') navigateTo('wishlist')
     else if (screen === 'cart') navigateTo('cart')
     else if (screen === 'profile') navigateTo('profile')
+    else if (screen === 'orders') navigateTo('orders')
+    else if (screen === 'stores') navigateTo('stores')
+    else navigateTo(screen)
   }
 
   const handleSelectProduct = (product: Product) => {
