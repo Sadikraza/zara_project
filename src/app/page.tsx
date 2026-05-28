@@ -450,7 +450,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
       <div style={{ padding: '0 16px', marginBottom: 16 }}>
         <div className="hero-shimmer" style={{
           position: 'relative', borderRadius: 16, overflow: 'hidden', height: 220,
-          boxShadow: '0 8px 32px rgba(0,0,0,0.15)', border: '1px solid rgba(203,184,157,0.15)',
+          boxShadow: '0 8px 32px rgba(0,0,0,0.15)', border: '2px solid rgba(203,184,157,0.25)',
         }}>
           <img src={ASSET('hero-banner')} alt="Hero" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           <div className="hero-float" style={{
@@ -516,7 +516,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
       </div>
 
       {/* Categories */}
-      <div style={{ padding: '16px', marginBottom: 16, backgroundColor: theme.surface, borderRadius: 0 }}>
+      <div style={{ padding: '16px', marginBottom: 16, backgroundColor: theme.surface, borderRadius: 0, borderTop: '2px solid rgba(203,184,157,0.3)', borderBottom: '2px solid rgba(203,184,157,0.3)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
@@ -565,7 +565,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
       </div>
 
       {/* Section Divider */}
-      <div style={{ height: 1, backgroundColor: theme.border, margin: '0 16px', opacity: 0.5 }} />
+      <div style={{ height: 1, background: 'linear-gradient(90deg, transparent, rgba(203,184,157,0.4), transparent)', margin: '0 16px' }} />
 
       {/* Trending Now */}
       <div className="section-appear" style={{ marginBottom: 24 }}>
@@ -589,7 +589,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
       </div>
 
       {/* Section Divider */}
-      <div style={{ height: 1, backgroundColor: theme.border, margin: '0 16px', opacity: 0.5 }} />
+      <div style={{ height: 1, background: 'linear-gradient(90deg, transparent, rgba(203,184,157,0.4), transparent)', margin: '0 16px' }} />
 
       {/* Recommended */}
       <div className="section-appear" style={{ marginBottom: 24 }}>
@@ -613,7 +613,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
       </div>
 
       {/* Section Divider */}
-      <div style={{ height: 1, backgroundColor: theme.border, margin: '0 16px', opacity: 0.5 }} />
+      <div style={{ height: 1, background: 'linear-gradient(90deg, transparent, rgba(203,184,157,0.4), transparent)', margin: '0 16px' }} />
 
       {/* Recently Viewed */}
       {recentlyViewed.length > 0 && (
@@ -637,6 +637,89 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
       {/* Section Divider */}
       {recentlyViewed.length > 0 && <div style={{ height: 1, backgroundColor: theme.border, margin: '0 16px', opacity: 0.5 }} />}
 
+      {/* For You - Personalized Picks */}
+      <div className="section-appear" style={{ marginBottom: 24, borderLeft: '3px solid #CBB89D', marginLeft: 16, paddingLeft: 13 }}>
+        <div style={{ padding: '0 16px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{
+              width: 24, height: 24, borderRadius: 12,
+              background: 'linear-gradient(135deg, #CBB89D, #D9C6B0)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <Icons.Sparkles size={12} color="#FFFFFF" />
+            </div>
+            <div style={{
+              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              fontSize: 18, fontWeight: 600, color: theme.text, letterSpacing: 0.5,
+            }}>For You</div>
+          </div>
+          <span style={{
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 12, fontWeight: 700, color: darkModeHelper(theme, '#FFFFFF', '#111111'), cursor: 'pointer',
+            letterSpacing: 0.3, textDecoration: 'underline', textUnderlineOffset: 3,
+          }}>See All</span>
+        </div>
+        <div style={{ padding: '0 16px' }}>
+          <div style={{
+            display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12,
+          }}>
+            {[products[2], products[4], products[8], products[9]].map(p => {
+              const isWished = wishlist.includes(p.id)
+              return (
+                <div key={p.id} className="listing-card-item" onClick={() => onSelectProduct(p)} style={{ cursor: 'pointer', borderRadius: 12, position: 'relative' }}>
+                  <div style={{
+                    width: '100%', aspectRatio: '3/4', borderRadius: 12, overflow: 'hidden',
+                    position: 'relative', backgroundColor: theme.surface, marginBottom: 8,
+                    boxShadow: '0 6px 24px rgba(0,0,0,0.1)',
+                  }}>
+                    <img src={ASSET(p.image)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <div style={{
+                      position: 'absolute', bottom: 0, left: 0, right: 0, height: 50,
+                      background: 'linear-gradient(transparent, rgba(0,0,0,0.12))',
+                      pointerEvents: 'none',
+                    }} />
+                    {p.badge && (
+                      <div style={{
+                        position: 'absolute', top: 6, left: 6,
+                        background: p.badge === 'NEW' ? 'linear-gradient(135deg, #111111, #333333)' : p.badge === 'BESTSELLER' ? 'linear-gradient(135deg, #CBB89D, #D9C6B0)' : p.badge === 'PREMIUM' ? 'linear-gradient(135deg, #1a1a2e, #2d2d44)' : 'linear-gradient(135deg, #E53E3E, #C53030)',
+                        color: '#FFF', fontSize: 9, fontWeight: 700, padding: '3px 8px', borderRadius: 5,
+                        fontFamily: 'var(--font-poppins), Poppins, sans-serif', letterSpacing: 0.5,
+                        boxShadow: '0 2px 4px rgba(0,0,0,0.12)',
+                      }}>{p.badge}</div>
+                    )}
+                    <div onClick={e => { e.stopPropagation(); toggleWishlist(p.id) }} style={{
+                      position: 'absolute', top: 6, right: 6, width: 26, height: 26,
+                      borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.92)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      cursor: 'pointer', boxShadow: '0 2px 4px rgba(0,0,0,0.06)',
+                    }}>
+                      <Icons.Heart size={13} color={isWished ? '#E53E3E' : '#999'} filled={isWished} />
+                    </div>
+                  </div>
+                  <div style={{
+                    fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+                    fontSize: 11, fontWeight: 700, color: theme.text, marginBottom: 2,
+                    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                    letterSpacing: 0.2,
+                  }}>{p.name}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    {p.originalPrice ? (
+                      <>
+                        <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 700, color: '#E53E3E' }}>{formatPrice(p.price)}</span>
+                        <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 8, color: theme.textSecondary, textDecoration: 'line-through' }}>{formatPrice(p.originalPrice)}</span>
+                      </>
+                    ) : (
+                      <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 600, color: theme.text }}>{formatPrice(p.price)}</span>
+                    )}
+                  </div>
+                  <RatingStars rating={p.rating} size={9} />
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+
       {/* Notification Panel */}
       {showNotifications && <NotificationPanel theme={theme} onClose={() => setShowNotifications(false)} />}
     </div>
@@ -647,8 +730,8 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
 function PullRefreshIndicator() {
   return (
     <div style={{
-      height: 3, backgroundColor: '#D9C6B0', borderRadius: 0,
-      opacity: 0.6,
+      height: 3, background: 'linear-gradient(90deg, transparent, #CBB89D, #D9C6B0, #CBB89D, transparent)', borderRadius: 0,
+      opacity: 0.8,
     }} />
   )
 }
@@ -999,7 +1082,14 @@ function ListingScreen({ onSelectProduct, onBack, wishlist, toggleWishlist, them
   wishlist: number[]; toggleWishlist: (id: number) => void; theme: ThemeType
   showFilterModal: 'filter' | 'sort' | null; setShowFilterModal: (v: 'filter' | 'sort' | null) => void
 }) {
-  const womenProducts = products.filter(p => p.category === 'women')
+  const [sortBy, setSortBy] = useState<string>('popularity')
+  let womenProducts = products.filter(p => p.category === 'women')
+
+  // Apply sorting
+  if (sortBy === 'price-low') womenProducts = [...womenProducts].sort((a, b) => a.price - b.price)
+  else if (sortBy === 'price-high') womenProducts = [...womenProducts].sort((a, b) => b.price - a.price)
+  else if (sortBy === 'rating') womenProducts = [...womenProducts].sort((a, b) => b.rating - a.rating)
+  else if (sortBy === 'newest') womenProducts = [...womenProducts].sort((a, b) => (b.badge === 'NEW' ? 1 : 0) - (a.badge === 'NEW' ? 1 : 0))
   return (
     <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 80 }}>
       {/* Pull-to-Refresh Indicator */}
@@ -1043,7 +1133,7 @@ function ListingScreen({ onSelectProduct, onBack, wishlist, toggleWishlist, them
         <div style={{
           marginLeft: 'auto', fontFamily: 'var(--font-poppins), Poppins, sans-serif',
           fontSize: 11, color: theme.textSecondary, alignSelf: 'center',
-        }}>{womenProducts.length} items</div>
+        }}>{womenProducts.length} items{sortBy !== 'popularity' ? ` · ${sortBy === 'price-low' ? 'Price ↑' : sortBy === 'price-high' ? 'Price ↓' : sortBy === 'rating' ? 'Top Rated' : sortBy === 'newest' ? 'Newest' : ''}` : ''}</div>
       </div>
 
       {/* Product Grid */}
@@ -1119,7 +1209,7 @@ function ListingScreen({ onSelectProduct, onBack, wishlist, toggleWishlist, them
       </div>
 
       {/* Filter/Sort Modal */}
-      {showFilterModal && <FilterSortModal type={showFilterModal} theme={theme} onClose={() => setShowFilterModal(null)} onApply={() => setShowFilterModal(null)} />}
+      {showFilterModal && <FilterSortModal type={showFilterModal} theme={theme} onClose={() => setShowFilterModal(null)} onApply={(sort) => { if(sort) setSortBy(sort); setShowFilterModal(null) }} />}
     </div>
   )
 }
@@ -1197,6 +1287,29 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
               fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, fontWeight: 500, color: '#FFF',
               backdropFilter: 'blur(4px)',
             }}>{i + 1}/3</div>
+            {/* Floating product info on first slide */}
+            {i === 0 && (
+              <div style={{
+                position: 'absolute', bottom: 0, left: 0, right: 0,
+                padding: '12px 16px',
+                background: 'linear-gradient(transparent, rgba(0,0,0,0.7))',
+                display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end',
+              }}>
+                <div>
+                  <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 16, fontWeight: 700, color: '#FFFFFF', textShadow: '0 1px 4px rgba(0,0,0,0.3)' }}>{product.name}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
+                    <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>{formatPrice(product.price)}</span>
+                    {product.originalPrice && (
+                      <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 11, color: 'rgba(255,255,255,0.7)', textDecoration: 'line-through' }}>{formatPrice(product.originalPrice)}</span>
+                    )}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+                  <Icons.Star size={12} filled color="#FBBF24" />
+                  <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 11, fontWeight: 600, color: '#FFFFFF' }}>{product.rating}</span>
+                </div>
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -2122,6 +2235,16 @@ function ProfileScreen({ onNavigate, theme, darkMode, setDarkMode }: { onNavigat
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
           fontSize: 12, color: theme.textSecondary,
         }}>priya.sharma@email.com</div>
+        {/* Gold Member Badge */}
+        <div style={{
+          marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 6,
+          padding: '4px 12px', borderRadius: 20,
+          background: 'linear-gradient(135deg, #CBB89D, #D9C6B0)',
+          boxShadow: '0 2px 8px rgba(203,184,157,0.3)',
+        }}>
+          <Icons.Gift size={12} color="#FFFFFF" />
+          <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 9, fontWeight: 700, color: '#FFFFFF', letterSpacing: 1, textTransform: 'uppercase' }}>Gold Member</span>
+        </div>
       </div>
 
       {/* Menu Items */}
@@ -2557,7 +2680,7 @@ function NotificationPanel({ theme, onClose }: { theme: ThemeType; onClose: () =
 
 // ─── FILTER/SORT MODAL ─────────────────────────────────────────────────────
 function FilterSortModal({ type, theme, onClose, onApply }: {
-  type: 'filter' | 'sort'; theme: ThemeType; onClose: () => void; onApply: () => void
+  type: 'filter' | 'sort'; theme: ThemeType; onClose: () => void; onApply: (sort?: string) => void
 }) {
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['Women'])
   const [selectedPrice, setSelectedPrice] = useState('all')
@@ -2680,7 +2803,7 @@ function FilterSortModal({ type, theme, onClose, onApply }: {
               fontFamily: 'var(--font-poppins), Poppins, sans-serif', cursor: 'pointer',
             }}>Clear All</button>
           )}
-          <button onClick={onApply} className="btn-press" style={{
+          <button onClick={() => onApply(type === 'sort' ? selectedSort : undefined)} className="btn-press" style={{
             flex: type === 'filter' ? 2 : 1, padding: '12px 0', border: 'none', borderRadius: 12,
             backgroundColor: theme.text, color: theme.bg, fontSize: 13, fontWeight: 600,
             fontFamily: 'var(--font-poppins), Poppins, sans-serif', cursor: 'pointer',
@@ -3131,8 +3254,22 @@ const premiumStyles = `
     width: 200px; height: 200px;
   }
   .glassmorphism {
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+  }
+  .glass-card {
+    backdrop-filter: blur(12px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    background: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.3);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  }
+  .glass-card-dark {
+    backdrop-filter: blur(12px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    background: rgba(34,34,34,0.7);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
   }
   .smooth-theme-transition {
     transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
