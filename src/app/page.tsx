@@ -2,6 +2,23 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 
+// ─── THEME TYPE ─────────────────────────────────────────────────────────────
+interface ThemeType {
+  bg: string
+  cardBg: string
+  text: string
+  textSecondary: string
+  surface: string
+  border: string
+  inputBg: string
+  chipBg: string
+  chipText: string
+  navBg: string
+  navBorder: string
+  heroOverlay: string
+  shadow: string
+}
+
 // ─── PRODUCT DATA ───────────────────────────────────────────────────────────
 const products = [
   { id: 1, name: "Oversized Blazer", price: 4990, originalPrice: 6990, rating: 4.5, reviews: 128, image: "product-1", colors: ["#111111", "#8B7355", "#F5F5F5"], sizes: ["XS","S","M","L","XL"], category: "women", badge: "NEW" },
@@ -134,9 +151,9 @@ function RatingStars({ rating, size = 12 }: { rating: number; size?: number }) {
 }
 
 // ─── TOAST COMPONENT ────────────────────────────────────────────────────────
-function ToastNotification({ toast }: { toast: ToastData | null }) {
+function ToastNotification({ toast, theme }: { toast: ToastData | null; theme: ThemeType }) {
   if (!toast) return null
-  const bgColor = toast.type === 'success' ? '#22C55E' : toast.type === 'error' ? '#E53E3E' : '#111111'
+  const bgColor = toast.type === 'success' ? '#22C55E' : toast.type === 'error' ? '#E53E3E' : theme.text
   return (
     <div className={toast ? 'toast-slide-in' : ''} style={{
       position: 'absolute', top: 52, left: 12, right: 12, zIndex: 300,
@@ -154,7 +171,7 @@ function ToastNotification({ toast }: { toast: ToastData | null }) {
 }
 
 // ─── BOTTOM NAV ─────────────────────────────────────────────────────────────
-function BottomNav({ active, onNavigate, cartCount, wishlistCount }: { active: string; onNavigate: (s: string) => void; cartCount: number; wishlistCount: number }) {
+function BottomNav({ active, onNavigate, cartCount, wishlistCount, theme }: { active: string; onNavigate: (s: string) => void; cartCount: number; wishlistCount: number; theme: ThemeType }) {
   const tabs = [
     { id: 'home', label: 'Home', Icon: Icons.Home },
     { id: 'search', label: 'Search', Icon: Icons.Search },
@@ -165,7 +182,7 @@ function BottomNav({ active, onNavigate, cartCount, wishlistCount }: { active: s
   return (
     <div style={{
       position: 'absolute', bottom: 0, left: 0, right: 0,
-      height: 72, backgroundColor: '#FFFFFF',
+      height: 72, backgroundColor: theme.navBg,
       borderTop: '2px solid transparent',
       borderImage: 'linear-gradient(90deg, #CBB89D, #D9C6B0, #CBB89D) 1',
       display: 'flex', alignItems: 'center', justifyContent: 'space-around',
@@ -179,10 +196,10 @@ function BottomNav({ active, onNavigate, cartCount, wishlistCount }: { active: s
             cursor: 'pointer', transition: 'all 0.2s', position: 'relative',
             padding: '4px 8px',
             borderRadius: 10,
-            backgroundColor: isActive ? 'rgba(17,17,17,0.05)' : 'transparent',
+            backgroundColor: isActive ? (theme.bg === '#111111' ? 'rgba(255,255,255,0.06)' : 'rgba(17,17,17,0.05)') : 'transparent',
           }}>
             <div style={{ position: 'relative' }}>
-              <t.Icon size={21} color={isActive ? '#111111' : '#AAAAAA'} />
+              <t.Icon size={21} color={isActive ? theme.text : theme.textSecondary} />
               {t.id === 'cart' && cartCount > 0 && (
                 <div key={cartCount} className="cart-badge-pulse" style={{
                   position: 'absolute', top: -6, right: -10,
@@ -208,7 +225,7 @@ function BottomNav({ active, onNavigate, cartCount, wishlistCount }: { active: s
             </div>
             <span style={{
               fontSize: 9, fontWeight: isActive ? 600 : 400,
-              color: isActive ? '#111111' : '#AAAAAA',
+              color: isActive ? theme.text : theme.textSecondary,
               fontFamily: 'var(--font-poppins), Poppins, sans-serif',
             }}>{t.label}</span>
             {/* Active indicator dot */}
@@ -216,7 +233,7 @@ function BottomNav({ active, onNavigate, cartCount, wishlistCount }: { active: s
               <div style={{
                 position: 'absolute', bottom: -2,
                 width: 4, height: 4, borderRadius: 2,
-                backgroundColor: '#111111',
+                backgroundColor: theme.text,
               }} />
             )}
           </div>
@@ -227,7 +244,7 @@ function BottomNav({ active, onNavigate, cartCount, wishlistCount }: { active: s
 }
 
 // ─── 1. SPLASH SCREEN ──────────────────────────────────────────────────────
-function SplashScreen() {
+function SplashScreen({ theme }: { theme: ThemeType }) {
   const [progress, setProgress] = useState(0)
   useEffect(() => {
     const interval = setInterval(() => {
@@ -237,29 +254,29 @@ function SplashScreen() {
   }, [])
   return (
     <div style={{
-      width: '100%', height: '100%', backgroundColor: '#FFFFFF',
+      width: '100%', height: '100%', backgroundColor: theme.bg,
       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
     }}>
       <div style={{
         fontFamily: 'var(--font-poppins), Poppins, sans-serif',
         fontWeight: 700, fontSize: 48, letterSpacing: 12,
-        color: '#111111', marginBottom: 12,
+        color: theme.text, marginBottom: 12,
         textShadow: '0 1px 2px rgba(0,0,0,0.05)',
       }}>ZARA</div>
       <div style={{
         fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-        fontSize: 12, letterSpacing: 4, color: '#8E8E8E', fontWeight: 300,
+        fontSize: 12, letterSpacing: 4, color: theme.textSecondary, fontWeight: 300,
         marginBottom: 48,
       }}>FASHION REDEFINED</div>
       <div style={{
-        width: 120, height: 3, backgroundColor: '#F0F0F0', borderRadius: 2, overflow: 'hidden',
+        width: 120, height: 3, backgroundColor: theme.border, borderRadius: 2, overflow: 'hidden',
       }}>
         <div style={{
           width: `${progress}%`, height: '100%',
-          background: 'linear-gradient(90deg, #111111, #333333, #111111)',
+          background: `linear-gradient(90deg, ${theme.text}, ${theme.textSecondary}, ${theme.text})`,
           borderRadius: 2,
           transition: 'width 0.05s linear',
-          boxShadow: '0 0 8px rgba(17,17,17,0.3)',
+          boxShadow: `0 0 8px ${theme.text}33`,
         }} />
       </div>
     </div>
@@ -267,35 +284,36 @@ function SplashScreen() {
 }
 
 // ─── 2. HOME SCREEN ────────────────────────────────────────────────────────
-function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
+function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, theme }: {
   onNavigate: (s: string) => void
   onSelectProduct: (p: Product) => void
   wishlist: number[]
   toggleWishlist: (id: number) => void
+  theme: ThemeType
 }) {
   const trending = [products[0], products[1], products[6]]
   const recommended = [products[3], products[4], products[7]]
   return (
-    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
+    <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 80 }}>
       {/* Pull-to-Refresh Indicator */}
       <PullRefreshIndicator />
 
       {/* Search Bar + Wishlist Icon */}
-      <div style={{ padding: '12px 16px', position: 'sticky', top: 0, backgroundColor: '#FFFFFF', zIndex: 50, display: 'flex', gap: 10 }}>
+      <div style={{ padding: '12px 16px', position: 'sticky', top: 0, backgroundColor: theme.bg, zIndex: 50, display: 'flex', gap: 10 }}>
         <div onClick={() => onNavigate('search')} style={{
           display: 'flex', alignItems: 'center', gap: 10,
-          backgroundColor: '#F5F5F5', borderRadius: 24, padding: '10px 16px',
+          backgroundColor: theme.surface, borderRadius: 24, padding: '10px 16px',
           cursor: 'pointer', flex: 1,
         }}>
-          <Icons.Search size={18} color="#999" />
-          <span style={{ fontSize: 13, color: '#999', fontFamily: 'var(--font-poppins), Poppins, sans-serif' }}>Search for products...</span>
+          <Icons.Search size={18} color={theme.textSecondary} />
+          <span style={{ fontSize: 13, color: theme.textSecondary, fontFamily: 'var(--font-poppins), Poppins, sans-serif' }}>Search for products...</span>
         </div>
         <div onClick={() => onNavigate('wishlist')} style={{
           width: 44, height: 44, borderRadius: 22,
-          backgroundColor: '#F5F5F5', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          backgroundColor: theme.surface, display: 'flex', alignItems: 'center', justifyContent: 'center',
           cursor: 'pointer', position: 'relative',
         }}>
-          <Icons.Heart size={20} color={wishlist.length > 0 ? '#E53E3E' : '#999'} filled={wishlist.length > 0} />
+          <Icons.Heart size={20} color={wishlist.length > 0 ? '#E53E3E' : theme.textSecondary} filled={wishlist.length > 0} />
           {wishlist.length > 0 && (
             <div style={{
               position: 'absolute', top: 2, right: 2,
@@ -313,12 +331,12 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
       <div style={{ padding: '0 16px', marginBottom: 24 }}>
         <div className="hero-shimmer" style={{
           position: 'relative', borderRadius: 16, overflow: 'hidden', height: 210,
-          boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
+          boxShadow: theme.shadow,
         }}>
           <img src={ASSET('hero-banner')} alt="Hero" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           <div style={{
             position: 'absolute', inset: 0,
-            background: 'linear-gradient(145deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.35) 50%, rgba(0,0,0,0.15) 100%)',
+            background: `linear-gradient(145deg, ${theme.heroOverlay} 0%, rgba(0,0,0,0.35) 50%, rgba(0,0,0,0.15) 100%)`,
             display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '24px',
           }}>
             <div style={{
@@ -345,11 +363,11 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
       </div>
 
       {/* Categories */}
-      <div style={{ padding: '16px', marginBottom: 24, backgroundColor: '#FAFAF8', borderRadius: 0 }}>
+      <div style={{ padding: '16px', marginBottom: 24, backgroundColor: theme.surface, borderRadius: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 18, fontWeight: 600, color: '#111111', letterSpacing: 0.5,
+            fontSize: 18, fontWeight: 600, color: theme.text, letterSpacing: 0.5,
           }}>Categories</div>
           <span style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
@@ -370,14 +388,14 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
               <div className="cat-circle" style={{
                 width: 68, height: 68, borderRadius: 34, overflow: 'hidden',
                 margin: '0 auto 8px',
-                border: cat.key === 'sale' ? '2.5px solid #E53E3E' : '2px solid #F0F0F0',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                border: cat.key === 'sale' ? '2.5px solid #E53E3E' : `2px solid ${theme.border}`,
+                boxShadow: theme.shadow,
               }}>
                 <img src={ASSET(cat.img)} alt={cat.label} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               </div>
               <span style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                fontSize: 11, color: cat.key === 'sale' ? '#E53E3E' : '#111111', fontWeight: cat.key === 'sale' ? 700 : 600,
+                fontSize: 11, color: cat.key === 'sale' ? '#E53E3E' : theme.text, fontWeight: cat.key === 'sale' ? 700 : 600,
                 letterSpacing: 0.3,
               }}>{cat.label}</span>
             </div>
@@ -390,7 +408,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
         <div style={{ padding: '0 16px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 18, fontWeight: 600, color: '#111111', letterSpacing: 0.5,
+            fontSize: 18, fontWeight: 600, color: theme.text, letterSpacing: 0.5,
           }}>Trending Now</div>
           <span style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
@@ -400,7 +418,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
         </div>
         <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
           {trending.map(p => (
-            <ProductCard key={p.id} product={p} onSelect={onSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
+            <ProductCard key={p.id} product={p} onSelect={onSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} />
           ))}
         </div>
       </div>
@@ -410,7 +428,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
         <div style={{ padding: '0 16px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 18, fontWeight: 600, color: '#111111', letterSpacing: 0.5,
+            fontSize: 18, fontWeight: 600, color: theme.text, letterSpacing: 0.5,
           }}>Recommended</div>
           <span style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
@@ -420,7 +438,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
         </div>
         <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
           {recommended.map(p => (
-            <ProductCard key={p.id} product={p} onSelect={onSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
+            <ProductCard key={p.id} product={p} onSelect={onSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} />
           ))}
         </div>
       </div>
@@ -439,8 +457,8 @@ function PullRefreshIndicator() {
 }
 
 // ─── PRODUCT CARD (horizontal scroll) ───────────────────────────────────────
-function ProductCard({ product, onSelect, wishlist, toggleWishlist }: {
-  product: Product; onSelect: (p: Product) => void; wishlist: number[]; toggleWishlist: (id: number) => void
+function ProductCard({ product, onSelect, wishlist, toggleWishlist, theme }: {
+  product: Product; onSelect: (p: Product) => void; wishlist: number[]; toggleWishlist: (id: number) => void; theme: ThemeType
 }) {
   const isWished = wishlist.includes(product.id)
   const [heartBounce, setHeartBounce] = useState(false)
@@ -459,8 +477,8 @@ function ProductCard({ product, onSelect, wishlist, toggleWishlist }: {
     }}>
       <div style={{
         width: 150, height: 190, borderRadius: 12, overflow: 'hidden',
-        marginBottom: 8, position: 'relative', backgroundColor: '#F5F5F5',
-        boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
+        marginBottom: 8, position: 'relative', backgroundColor: theme.surface,
+        boxShadow: theme.shadow,
       }}>
         {/* Shimmer placeholder while loading */}
         {!imageLoaded && <div className="skeleton-img" style={{ position: 'absolute', inset: 0, borderRadius: 12 }} />}
@@ -511,7 +529,7 @@ function ProductCard({ product, onSelect, wishlist, toggleWishlist }: {
       </div>
       <div style={{
         fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-        fontSize: 12, fontWeight: 600, color: '#111', marginBottom: 2,
+        fontSize: 12, fontWeight: 600, color: theme.text, marginBottom: 2,
         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
         letterSpacing: 0.2,
       }}>{product.name}</div>
@@ -524,13 +542,13 @@ function ProductCard({ product, onSelect, wishlist, toggleWishlist }: {
             }}>{formatPrice(product.price)}</span>
             <span style={{
               fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-              fontSize: 9, color: '#999', textDecoration: 'line-through',
+              fontSize: 9, color: theme.textSecondary, textDecoration: 'line-through',
             }}>{formatPrice(product.originalPrice)}</span>
           </span>
         ) : (
           <span style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 13, fontWeight: 600, color: '#111',
+            fontSize: 13, fontWeight: 600, color: theme.text,
           }}>{formatPrice(product.price)}</span>
         )}
       </div>
@@ -540,11 +558,12 @@ function ProductCard({ product, onSelect, wishlist, toggleWishlist }: {
 }
 
 // ─── 3. SEARCH SCREEN ──────────────────────────────────────────────────────
-function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }: {
+function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, theme }: {
   onNavigate: (s: string) => void
   onSelectProduct: (p: Product) => void
   wishlist: number[]
   toggleWishlist: (id: number) => void
+  theme: ThemeType
 }) {
   const [query, setQuery] = useState('')
   const [activeChips, setActiveChips] = useState<string[]>([])
@@ -579,7 +598,7 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }:
   }
 
   return (
-    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
+    <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 80 }}>
       {/* Pull-to-Refresh Indicator */}
       <PullRefreshIndicator />
 
@@ -587,10 +606,10 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }:
         {/* Search Input */}
         <div style={{
           display: 'flex', alignItems: 'center', gap: 10,
-          border: '1.5px solid #111', borderRadius: 12, padding: '12px 16px',
+          border: `1.5px solid ${theme.text}`, borderRadius: 12, padding: '12px 16px',
           marginBottom: 24,
         }}>
-          <Icons.Search size={18} color="#111" />
+          <Icons.Search size={18} color={theme.text} />
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
@@ -599,12 +618,12 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }:
             style={{
               flex: 1, border: 'none', outline: 'none', fontSize: 14,
               fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-              backgroundColor: 'transparent', color: '#111',
+              backgroundColor: 'transparent', color: theme.text,
             }}
           />
           {query && <div onClick={handleClear} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
             <span style={{ fontSize: 11, color: '#8B7355', fontWeight: 600, fontFamily: 'var(--font-poppins), Poppins, sans-serif' }}>Clear</span>
-            <Icons.X size={16} color="#999" />
+            <Icons.X size={16} color={theme.textSecondary} />
           </div>}
         </div>
 
@@ -613,7 +632,7 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }:
           <div>
             <div style={{
               fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-              fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
+              fontSize: 14, fontWeight: 600, color: theme.text, marginBottom: 12,
             }}>
               {searchResults.length} result{searchResults.length !== 1 ? 's' : ''} for &ldquo;{query}&rdquo;
             </div>
@@ -623,20 +642,20 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }:
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                 padding: '48px 0', gap: 16,
               }}>
-                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#DDD" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke={theme.border} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/>
                 </svg>
                 <div style={{
                   fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                  fontSize: 14, color: '#999',
+                  fontSize: 14, color: theme.textSecondary,
                 }}>No products found</div>
                 <div style={{
                   fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                  fontSize: 12, color: '#BBB',
+                  fontSize: 12, color: theme.textSecondary,
                 }}>Try searching for something else</div>
                 <button onClick={handleClear} style={{
                   fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                  padding: '10px 24px', backgroundColor: '#111', color: '#FFF',
+                  padding: '10px 24px', backgroundColor: theme.text, color: theme.bg,
                   border: 'none', borderRadius: 24, fontSize: 12, fontWeight: 600,
                   cursor: 'pointer', marginTop: 8,
                 }}>Clear Search</button>
@@ -651,8 +670,8 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }:
                     <div key={p.id} className="listing-card-item" onClick={() => onSelectProduct(p)} style={{ cursor: 'pointer', borderRadius: 12 }}>
                       <div style={{
                         width: '100%', aspectRatio: '3/4', borderRadius: 12, overflow: 'hidden',
-                        position: 'relative', backgroundColor: '#F5F5F5', marginBottom: 8,
-                        boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
+                        position: 'relative', backgroundColor: theme.surface, marginBottom: 8,
+                        boxShadow: theme.shadow,
                       }}>
                         <img src={ASSET(p.image)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         {p.badge && (
@@ -683,7 +702,7 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }:
                       </div>
                       <div style={{
                         fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                        fontSize: 11, fontWeight: 600, color: '#111', marginBottom: 2,
+                        fontSize: 11, fontWeight: 600, color: theme.text, marginBottom: 2,
                         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                         letterSpacing: 0.2,
                       }}>{p.name}</div>
@@ -691,10 +710,10 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }:
                         {p.originalPrice ? (
                           <span className="price-tag-discount" style={{ fontSize: 10, padding: '1px 6px' }}>
                             <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 700, color: '#E53E3E' }}>{formatPrice(p.price)}</span>
-                            <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 8, color: '#999', textDecoration: 'line-through' }}>{formatPrice(p.originalPrice)}</span>
+                            <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 8, color: theme.textSecondary, textDecoration: 'line-through' }}>{formatPrice(p.originalPrice)}</span>
                           </span>
                         ) : (
-                          <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 600, color: '#111' }}>{formatPrice(p.price)}</span>
+                          <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 600, color: theme.text }}>{formatPrice(p.price)}</span>
                         )}
                       </div>
                       <RatingStars rating={p.rating} size={9} />
@@ -710,14 +729,14 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }:
             <div style={{ marginBottom: 24 }}>
               <div style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
+                fontSize: 14, fontWeight: 600, color: theme.text, marginBottom: 12,
               }}>Trending Searches</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {trendingSearches.map(t => (
                   <div key={t} onClick={() => { setQuery(t); handleSearch() }} style={{
                     fontFamily: 'var(--font-poppins), Poppins, sans-serif',
                     padding: '8px 16px', borderRadius: 20, fontSize: 12, fontWeight: 500,
-                    backgroundColor: '#F5F5F5', color: '#111', cursor: 'pointer',
+                    backgroundColor: theme.chipBg, color: theme.chipText, cursor: 'pointer',
                     transition: 'all 0.2s',
                   }}>{t}</div>
                 ))}
@@ -728,17 +747,17 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }:
             <div style={{ marginBottom: 24 }}>
               <div style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
+                fontSize: 14, fontWeight: 600, color: theme.text, marginBottom: 12,
               }}>Recent Searches</div>
               {recentSearches.map(s => (
                 <div key={s} onClick={() => { setQuery(s); handleSearch() }} style={{
                   display: 'flex', alignItems: 'center', gap: 12,
-                  padding: '10px 0', borderBottom: '1px solid #F5F5F5', cursor: 'pointer',
+                  padding: '10px 0', borderBottom: `1px solid ${theme.border}`, cursor: 'pointer',
                 }}>
-                  <Icons.Clock size={16} color="#999" />
+                  <Icons.Clock size={16} color={theme.textSecondary} />
                   <span style={{
                     fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                    fontSize: 13, color: '#555',
+                    fontSize: 13, color: theme.textSecondary,
                   }}>{s}</span>
                 </div>
               ))}
@@ -748,7 +767,7 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }:
             <div>
               <div style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
+                fontSize: 14, fontWeight: 600, color: theme.text, marginBottom: 12,
               }}>Quick Filters</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {filterChips.map(chip => {
@@ -757,8 +776,8 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }:
                     <div key={chip} onClick={() => toggleChip(chip)} style={{
                       fontFamily: 'var(--font-poppins), Poppins, sans-serif',
                       padding: '8px 16px', borderRadius: 20, fontSize: 12, fontWeight: 500,
-                      backgroundColor: active ? '#111111' : '#F5F5F5',
-                      color: active ? '#FFFFFF' : '#111111',
+                      backgroundColor: active ? theme.text : theme.chipBg,
+                      color: active ? theme.bg : theme.chipText,
                       cursor: 'pointer', transition: 'all 0.2s',
                     }}>{chip}</div>
                   )
@@ -773,54 +792,54 @@ function SearchScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist }:
 }
 
 // ─── 4. PRODUCT LISTING SCREEN ─────────────────────────────────────────────
-function ListingScreen({ onSelectProduct, onBack, wishlist, toggleWishlist }: {
+function ListingScreen({ onSelectProduct, onBack, wishlist, toggleWishlist, theme }: {
   onSelectProduct: (p: Product) => void; onBack: () => void
-  wishlist: number[]; toggleWishlist: (id: number) => void
+  wishlist: number[]; toggleWishlist: (id: number) => void; theme: ThemeType
 }) {
   const womenProducts = products.filter(p => p.category === 'women')
   return (
-    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
+    <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 80 }}>
       {/* Pull-to-Refresh Indicator */}
       <PullRefreshIndicator />
 
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
-        borderBottom: '1px solid #F0F0F0', position: 'sticky', top: 0,
-        backgroundColor: '#FFFFFF', zIndex: 50,
+        borderBottom: `1px solid ${theme.border}`, position: 'sticky', top: 0,
+        backgroundColor: theme.bg, zIndex: 50,
       }}>
-        <div onClick={onBack} style={{ cursor: 'pointer' }}><Icons.ArrowLeft size={20} color="#111" /></div>
+        <div onClick={onBack} style={{ cursor: 'pointer' }}><Icons.ArrowLeft size={20} color={theme.text} /></div>
         <div style={{
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 16, fontWeight: 600, color: '#111',
+          fontSize: 16, fontWeight: 600, color: theme.text,
         }}>Women&apos;s Collection</div>
       </div>
 
       {/* Filter/Sort Bar */}
       <div style={{
         display: 'flex', gap: 10, padding: '12px 16px',
-        borderBottom: '1px solid #F0F0F0', position: 'sticky', top: 52,
-        backgroundColor: '#FFFFFF', zIndex: 40,
+        borderBottom: `1px solid ${theme.border}`, position: 'sticky', top: 52,
+        backgroundColor: theme.bg, zIndex: 40,
       }}>
         <div style={{
           display: 'flex', alignItems: 'center', gap: 6,
-          padding: '6px 14px', borderRadius: 20, border: '1px solid #E0E0E0',
+          padding: '6px 14px', borderRadius: 20, border: `1px solid ${theme.border}`,
           cursor: 'pointer', fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 12, fontWeight: 500,
+          fontSize: 12, fontWeight: 500, color: theme.text,
         }}>
-          <Icons.Filter size={14} color="#111" /> Filter
+          <Icons.Filter size={14} color={theme.text} /> Filter
         </div>
         <div style={{
           display: 'flex', alignItems: 'center', gap: 6,
-          padding: '6px 14px', borderRadius: 20, border: '1px solid #E0E0E0',
+          padding: '6px 14px', borderRadius: 20, border: `1px solid ${theme.border}`,
           cursor: 'pointer', fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 12, fontWeight: 500,
+          fontSize: 12, fontWeight: 500, color: theme.text,
         }}>
-          <Icons.Sort size={14} color="#111" /> Sort
+          <Icons.Sort size={14} color={theme.text} /> Sort
         </div>
         <div style={{
           marginLeft: 'auto', fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 11, color: '#999', alignSelf: 'center',
+          fontSize: 11, color: theme.textSecondary, alignSelf: 'center',
         }}>{womenProducts.length} items</div>
       </div>
 
@@ -835,8 +854,8 @@ function ListingScreen({ onSelectProduct, onBack, wishlist, toggleWishlist }: {
             <div key={p.id} className="listing-card-item" onClick={() => onSelectProduct(p)} style={{ cursor: 'pointer', borderRadius: 12 }}>
               <div style={{
                 width: '100%', aspectRatio: '3/4', borderRadius: 12, overflow: 'hidden',
-                position: 'relative', backgroundColor: '#F5F5F5', marginBottom: 8,
-                boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
+                position: 'relative', backgroundColor: theme.surface, marginBottom: 8,
+                boxShadow: theme.shadow,
               }}>
                 <img src={ASSET(p.image)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 {/* Gradient overlay */}
@@ -867,7 +886,7 @@ function ListingScreen({ onSelectProduct, onBack, wishlist, toggleWishlist }: {
               </div>
               <div style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                fontSize: 11, fontWeight: 600, color: '#111', marginBottom: 2,
+                fontSize: 11, fontWeight: 600, color: theme.text, marginBottom: 2,
                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                 letterSpacing: 0.2,
               }}>{p.name}</div>
@@ -880,13 +899,13 @@ function ListingScreen({ onSelectProduct, onBack, wishlist, toggleWishlist }: {
                     }}>{formatPrice(p.price)}</span>
                     <span style={{
                       fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                      fontSize: 8, color: '#999', textDecoration: 'line-through',
+                      fontSize: 8, color: theme.textSecondary, textDecoration: 'line-through',
                     }}>{formatPrice(p.originalPrice)}</span>
                   </span>
                 ) : (
                   <span style={{
                     fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                    fontSize: 12, fontWeight: 600, color: '#111',
+                    fontSize: 12, fontWeight: 600, color: theme.text,
                   }}>{formatPrice(p.price)}</span>
                 )}
               </div>
@@ -900,9 +919,9 @@ function ListingScreen({ onSelectProduct, onBack, wishlist, toggleWishlist }: {
 }
 
 // ─── 5. PRODUCT DETAIL SCREEN ──────────────────────────────────────────────
-function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWishlist }: {
+function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWishlist, theme }: {
   product: Product; onBack: () => void; onAddToCart: (p: Product, color: string, size: string) => void
-  wishlist: number[]; toggleWishlist: (id: number) => void
+  wishlist: number[]; toggleWishlist: (id: number) => void; theme: ThemeType
 }) {
   const [selectedColor, setSelectedColor] = useState(product.colors[0])
   const [selectedSize, setSelectedSize] = useState(product.sizes[1] || product.sizes[0])
@@ -918,21 +937,21 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
   const similar = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 3)
 
   return (
-    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
+    <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 80 }}>
       {/* Header */}
       <div style={{
-        position: 'sticky', top: 0, zIndex: 50, backgroundColor: '#FFFFFF',
+        position: 'sticky', top: 0, zIndex: 50, backgroundColor: theme.bg,
         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         padding: '14px 16px',
       }}>
-        <div onClick={onBack} style={{ cursor: 'pointer', width: 36, height: 36, borderRadius: 18, backgroundColor: '#F5F5F5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Icons.ArrowLeft size={18} color="#111" />
+        <div onClick={onBack} style={{ cursor: 'pointer', width: 36, height: 36, borderRadius: 18, backgroundColor: theme.surface, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Icons.ArrowLeft size={18} color={theme.text} />
         </div>
         <div onClick={() => toggleWishlist(product.id)} style={{
           cursor: 'pointer', width: 36, height: 36, borderRadius: 18,
-          backgroundColor: '#F5F5F5', display: 'flex', alignItems: 'center', justifyContent: 'center',
+          backgroundColor: theme.surface, display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
-          <Icons.Heart size={18} color={isWished ? '#E53E3E' : '#111'} filled={isWished} />
+          <Icons.Heart size={18} color={isWished ? '#E53E3E' : theme.text} filled={isWished} />
         </div>
       </div>
 
@@ -944,7 +963,7 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
         {[0, 1, 2].map(i => (
           <div key={i} style={{
             flex: '0 0 100%', scrollSnapAlign: 'start',
-            height: 380, backgroundColor: '#F5F5F5',
+            height: 380, backgroundColor: theme.surface,
           }}>
             <img src={ASSET(product.image)} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           </div>
@@ -955,7 +974,7 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
         {[0, 1, 2].map(i => (
           <div key={i} style={{
             width: i === 0 ? 20 : 6, height: 6, borderRadius: 3,
-            backgroundColor: i === 0 ? '#111' : '#DDD',
+            backgroundColor: i === 0 ? theme.text : theme.border,
           }} />
         ))}
       </div>
@@ -964,17 +983,17 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
         {/* Title & Price */}
         <div style={{
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 20, fontWeight: 600, color: '#111', marginBottom: 8,
+          fontSize: 20, fontWeight: 600, color: theme.text, marginBottom: 8,
         }}>{product.name}</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
           <span style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 18, fontWeight: 700, color: '#111',
+            fontSize: 18, fontWeight: 700, color: theme.text,
           }}>{formatPrice(product.price)}</span>
           {product.originalPrice && (
             <span style={{
               fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-              fontSize: 14, color: '#999', textDecoration: 'line-through',
+              fontSize: 14, color: theme.textSecondary, textDecoration: 'line-through',
             }}>{formatPrice(product.originalPrice)}</span>
           )}
           {product.originalPrice && (
@@ -988,7 +1007,7 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
           <RatingStars rating={product.rating} size={14} />
           <span style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 12, color: '#999',
+            fontSize: 12, color: theme.textSecondary,
           }}>{product.rating} ({product.reviews} reviews)</span>
         </div>
 
@@ -996,7 +1015,7 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
         <div style={{ marginBottom: 20 }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 13, fontWeight: 600, color: '#111', marginBottom: 10,
+            fontSize: 13, fontWeight: 600, color: theme.text, marginBottom: 10,
           }}>Select Color</div>
           <div style={{ display: 'flex', gap: 10 }}>
             {product.colors.map(c => (
@@ -1015,7 +1034,7 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
         <div style={{ marginBottom: 20 }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 13, fontWeight: 600, color: '#111', marginBottom: 10,
+            fontSize: 13, fontWeight: 600, color: theme.text, marginBottom: 10,
           }}>Select Size</div>
           <div style={{ display: 'flex', gap: 8 }}>
             {product.sizes.map(s => (
@@ -1024,9 +1043,9 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
                 fontSize: 12, fontWeight: 500, cursor: 'pointer',
-                backgroundColor: selectedSize === s ? '#111111' : '#F5F5F5',
-                color: selectedSize === s ? '#FFFFFF' : '#111111',
-                border: selectedSize === s ? 'none' : '1px solid #E0E0E0',
+                backgroundColor: selectedSize === s ? theme.text : theme.surface,
+                color: selectedSize === s ? theme.bg : theme.text,
+                border: selectedSize === s ? 'none' : `1px solid ${theme.border}`,
                 transition: 'all 0.2s',
               }}>{s}</div>
             ))}
@@ -1037,11 +1056,11 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
         <div style={{ marginBottom: 24 }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 13, fontWeight: 600, color: '#111', marginBottom: 8,
+            fontSize: 13, fontWeight: 600, color: theme.text, marginBottom: 8,
           }}>Description</div>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 12, color: '#666', lineHeight: 1.7,
+            fontSize: 12, color: theme.textSecondary, lineHeight: 1.7,
           }}>
             Crafted with premium materials for a luxurious feel. This {product.name.toLowerCase()} features a contemporary design that blends seamlessly with your wardrobe. Perfect for both casual and formal occasions.
           </div>
@@ -1051,24 +1070,24 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
         <div style={{ marginBottom: 24 }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 14, fontWeight: 600, color: '#111', marginBottom: 12,
+            fontSize: 14, fontWeight: 600, color: theme.text, marginBottom: 12,
           }}>Similar Products</div>
           <div style={{ display: 'flex', gap: 12, overflowX: 'auto' }}>
             {similar.map(p => (
               <div key={p.id} style={{ flex: '0 0 120px' }}>
                 <div style={{
                   width: 120, height: 150, borderRadius: 10, overflow: 'hidden',
-                  marginBottom: 6, backgroundColor: '#F5F5F5',
+                  marginBottom: 6, backgroundColor: theme.surface,
                 }}>
                   <img src={ASSET(p.image)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
                 <div style={{
                   fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                  fontSize: 10, fontWeight: 500, color: '#111',
+                  fontSize: 10, fontWeight: 500, color: theme.text,
                 }}>{p.name}</div>
                 <div style={{
                   fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                  fontSize: 11, fontWeight: 600, color: '#111',
+                  fontSize: 11, fontWeight: 600, color: theme.text,
                 }}>{formatPrice(p.price)}</div>
               </div>
             ))}
@@ -1079,13 +1098,13 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
       {/* Fixed Bottom Bar */}
       <div style={{
         position: 'absolute', bottom: 0, left: 0, right: 0,
-        padding: '12px 16px', backgroundColor: '#FFFFFF',
-        borderTop: '1px solid #F0F0F0', zIndex: 100,
+        padding: '12px 16px', backgroundColor: theme.bg,
+        borderTop: `1px solid ${theme.border}`, zIndex: 100,
       }}>
         <button onClick={handleAdd} className={addedAnim ? 'btn-pulse' : 'btn-shimmer'} style={{
           width: '100%', padding: '14px 0', border: 'none', borderRadius: 12,
-          backgroundColor: addedAnim ? '#22C55E' : '#111111',
-          color: '#FFFFFF', fontSize: 14, fontWeight: 600,
+          backgroundColor: addedAnim ? '#22C55E' : theme.text,
+          color: theme.bg, fontSize: 14, fontWeight: 600,
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
           cursor: 'pointer', transition: 'all 0.3s',
           transform: addedAnim ? 'scale(1.02)' : 'scale(1)',
@@ -1100,10 +1119,10 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
 }
 
 // ─── 6. CART SCREEN ────────────────────────────────────────────────────────
-function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon }: {
+function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon, theme }: {
   cart: CartItem[]; onUpdateQty: (idx: number, qty: number) => void
   onRemove: (idx: number) => void; onNavigate: (s: string) => void
-  onApplyCoupon: (code: string) => void
+  onApplyCoupon: (code: string) => void; theme: ThemeType
 }) {
   const [coupon, setCoupon] = useState('')
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
@@ -1117,22 +1136,22 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon }: 
   const total = subtotal - discount + delivery
 
   return (
-    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 100 }}>
+    <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 100 }}>
       {/* Pull-to-Refresh Indicator */}
       <PullRefreshIndicator />
 
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '14px 16px', borderBottom: '1px solid #F0F0F0',
+        padding: '14px 16px', borderBottom: `1px solid ${theme.border}`,
       }}>
         <div style={{
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 18, fontWeight: 600, color: '#111',
+          fontSize: 18, fontWeight: 600, color: theme.text,
         }}>Shopping Cart</div>
         <div style={{
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 12, color: '#999',
+          fontSize: 12, color: theme.textSecondary,
         }}>{cart.length} item{cart.length !== 1 ? 's' : ''}</div>
       </div>
 
@@ -1142,20 +1161,20 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon }: 
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
           height: '60%', gap: 16,
         }}>
-          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#DDD" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke={theme.border} strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
             <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
           </svg>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 16, fontWeight: 600, color: '#999',
+            fontSize: 16, fontWeight: 600, color: theme.textSecondary,
           }}>Your cart is empty</div>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 12, color: '#BBB',
+            fontSize: 12, color: theme.textSecondary,
           }}>Looks like you haven&apos;t added anything yet</div>
           <button onClick={() => onNavigate('home')} style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            padding: '10px 24px', backgroundColor: '#111', color: '#FFF',
+            padding: '10px 24px', backgroundColor: theme.text, color: theme.bg,
             border: 'none', borderRadius: 24, fontSize: 12, fontWeight: 600,
             cursor: 'pointer', marginTop: 8,
           }}>Start Shopping</button>
@@ -1167,11 +1186,11 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon }: 
             {cart.map((item, idx) => (
               <div key={idx} style={{
                 display: 'flex', gap: 12, marginBottom: 16,
-                paddingBottom: 16, borderBottom: '1px solid #F5F5F5',
+                paddingBottom: 16, borderBottom: `1px solid ${theme.border}`,
               }}>
                 <div style={{
                   width: 80, height: 100, borderRadius: 10, overflow: 'hidden',
-                  backgroundColor: '#F5F5F5', flexShrink: 0,
+                  backgroundColor: theme.surface, flexShrink: 0,
                 }}>
                   <img src={ASSET(item.product.image)} alt={item.product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
@@ -1179,43 +1198,43 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon }: 
                   <div>
                     <div style={{
                       fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                      fontSize: 13, fontWeight: 500, color: '#111', marginBottom: 2,
+                      fontSize: 13, fontWeight: 500, color: theme.text, marginBottom: 2,
                     }}>{item.product.name}</div>
                     <div style={{
                       fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                      fontSize: 11, color: '#999',
+                      fontSize: 11, color: theme.textSecondary,
                     }}>Size: {item.size} • Color: <span style={{
                       display: 'inline-block', width: 10, height: 10, borderRadius: 5,
-                      backgroundColor: item.color, verticalAlign: 'middle', border: '1px solid #E0E0E0',
+                      backgroundColor: item.color, verticalAlign: 'middle', border: `1px solid ${theme.border}`,
                     }} /></div>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{
                       fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                      fontSize: 14, fontWeight: 600, color: '#111',
+                      fontSize: 14, fontWeight: 600, color: theme.text,
                     }}>{formatPrice(item.product.price * item.quantity)}</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       <div onClick={() => onUpdateQty(idx, item.quantity - 1)} style={{
                         width: 28, height: 28, borderRadius: 6,
-                        border: '1px solid #E0E0E0', display: 'flex',
+                        border: `1px solid ${theme.border}`, display: 'flex',
                         alignItems: 'center', justifyContent: 'center',
-                        cursor: 'pointer', backgroundColor: '#F5F5F5',
-                      }}><Icons.Minus size={12} color="#111" /></div>
+                        cursor: 'pointer', backgroundColor: theme.surface,
+                      }}><Icons.Minus size={12} color={theme.text} /></div>
                       <span style={{
                         fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                        fontSize: 13, fontWeight: 600, color: '#111', minWidth: 16, textAlign: 'center',
+                        fontSize: 13, fontWeight: 600, color: theme.text, minWidth: 16, textAlign: 'center',
                       }}>{item.quantity}</span>
                       <div onClick={() => onUpdateQty(idx, item.quantity + 1)} style={{
                         width: 28, height: 28, borderRadius: 6,
-                        border: '1px solid #E0E0E0', display: 'flex',
+                        border: `1px solid ${theme.border}`, display: 'flex',
                         alignItems: 'center', justifyContent: 'center',
-                        cursor: 'pointer', backgroundColor: '#F5F5F5',
-                      }}><Icons.Plus size={12} color="#111" /></div>
+                        cursor: 'pointer', backgroundColor: theme.surface,
+                      }}><Icons.Plus size={12} color={theme.text} /></div>
                     </div>
                   </div>
                 </div>
                 <div onClick={() => onRemove(idx)} style={{ cursor: 'pointer', alignSelf: 'flex-start', padding: 4 }}>
-                  <Icons.X size={16} color="#999" />
+                  <Icons.X size={16} color={theme.textSecondary} />
                 </div>
               </div>
             ))}
@@ -1231,15 +1250,15 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon }: 
                 onChange={e => setCoupon(e.target.value)}
                 placeholder="Enter coupon code"
                 style={{
-                  flex: 1, padding: '10px 14px', border: '1px solid #E0E0E0',
+                  flex: 1, padding: '10px 14px', border: `1px solid ${theme.border}`,
                   borderRadius: 10, fontSize: 12,
                   fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                  outline: 'none',
+                  outline: 'none', backgroundColor: theme.inputBg, color: theme.text,
                 }}
               />
               <button onClick={() => onApplyCoupon(coupon)} style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                padding: '10px 20px', backgroundColor: '#111', color: '#FFF',
+                padding: '10px 20px', backgroundColor: theme.text, color: theme.bg,
                 border: 'none', borderRadius: 10, fontSize: 12, fontWeight: 600,
                 cursor: 'pointer',
               }}>Apply</button>
@@ -1249,7 +1268,7 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon }: 
           {/* Price Breakdown */}
           <div style={{ padding: '0 16px 16px' }}>
             <div style={{
-              backgroundColor: '#F9F9F9', borderRadius: 12, padding: 16,
+              backgroundColor: theme.surface, borderRadius: 12, padding: 16,
             }}>
               {[
                 { label: 'Subtotal', value: formatPrice(subtotal) },
@@ -1261,17 +1280,17 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon }: 
                   fontFamily: 'var(--font-poppins), Poppins, sans-serif',
                   fontSize: 12,
                 }}>
-                  <span style={{ color: '#999' }}>{row.label}</span>
-                  <span style={{ fontWeight: 500, color: row.color || '#111' }}>{row.value}</span>
+                  <span style={{ color: theme.textSecondary }}>{row.label}</span>
+                  <span style={{ fontWeight: 500, color: row.color || theme.text }}>{row.value}</span>
                 </div>
               ))}
               <div style={{
-                borderTop: '1px solid #E0E0E0', paddingTop: 10, marginTop: 4,
+                borderTop: `1px solid ${theme.border}`, paddingTop: 10, marginTop: 4,
                 display: 'flex', justifyContent: 'space-between',
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
               }}>
-                <span style={{ fontSize: 14, fontWeight: 600, color: '#111' }}>Total</span>
-                <span style={{ fontSize: 16, fontWeight: 700, color: '#111' }}>{formatPrice(total)}</span>
+                <span style={{ fontSize: 14, fontWeight: 600, color: theme.text }}>Total</span>
+                <span style={{ fontSize: 16, fontWeight: 700, color: theme.text }}>{formatPrice(total)}</span>
               </div>
             </div>
           </div>
@@ -1282,12 +1301,12 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon }: 
       {cart.length > 0 && (
         <div style={{
           position: 'absolute', bottom: 0, left: 0, right: 0,
-          padding: '12px 16px', backgroundColor: '#FFFFFF',
-          borderTop: '1px solid #F0F0F0', zIndex: 100,
+          padding: '12px 16px', backgroundColor: theme.bg,
+          borderTop: `1px solid ${theme.border}`, zIndex: 100,
         }}>
           <button onClick={() => onNavigate('checkout')} style={{
             width: '100%', padding: '14px 0', border: 'none', borderRadius: 12,
-            backgroundColor: '#111111', color: '#FFFFFF', fontSize: 14, fontWeight: 600,
+            backgroundColor: theme.text, color: theme.bg, fontSize: 14, fontWeight: 600,
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
             cursor: 'pointer',
             boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
@@ -1300,8 +1319,8 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon }: 
 }
 
 // ─── 7. CHECKOUT SCREEN ────────────────────────────────────────────────────
-function CheckoutScreen({ onNavigate, onBack, cart }: {
-  onNavigate: (s: string) => void; onBack: () => void; cart: CartItem[]
+function CheckoutScreen({ onNavigate, onBack, cart, theme }: {
+  onNavigate: (s: string) => void; onBack: () => void; cart: CartItem[]; theme: ThemeType
 }) {
   const [deliveryMethod, setDeliveryMethod] = useState('standard')
   const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
@@ -1311,16 +1330,16 @@ function CheckoutScreen({ onNavigate, onBack, cart }: {
   const steps = ['Address', 'Delivery', 'Payment']
 
   return (
-    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 100 }}>
+    <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 100 }}>
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
-        borderBottom: '1px solid #F0F0F0',
+        borderBottom: `1px solid ${theme.border}`,
       }}>
-        <div onClick={onBack} style={{ cursor: 'pointer' }}><Icons.ArrowLeft size={20} color="#111" /></div>
+        <div onClick={onBack} style={{ cursor: 'pointer' }}><Icons.ArrowLeft size={20} color={theme.text} /></div>
         <div style={{
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 16, fontWeight: 600, color: '#111',
+          fontSize: 16, fontWeight: 600, color: theme.text,
         }}>Checkout</div>
       </div>
 
@@ -1331,20 +1350,20 @@ function CheckoutScreen({ onNavigate, onBack, cart }: {
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
               <div style={{
                 width: 28, height: 28, borderRadius: 14,
-                backgroundColor: i <= 0 ? '#111' : '#E0E0E0',
-                color: i <= 0 ? '#FFF' : '#999',
+                backgroundColor: i <= 0 ? theme.text : theme.border,
+                color: i <= 0 ? theme.bg : theme.textSecondary,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: 12, fontWeight: 600,
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
               }}>{i < 0 ? '✓' : i + 1}</div>
               <span style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                fontSize: 10, color: i <= 0 ? '#111' : '#999', fontWeight: i <= 0 ? 600 : 400,
+                fontSize: 10, color: i <= 0 ? theme.text : theme.textSecondary, fontWeight: i <= 0 ? 600 : 400,
               }}>{s}</span>
             </div>
             {i < steps.length - 1 && (
               <div style={{
-                width: 40, height: 2, backgroundColor: i < 0 ? '#111' : '#E0E0E0',
+                width: 40, height: 2, backgroundColor: i < 0 ? theme.text : theme.border,
                 margin: '0 8px', marginBottom: 18,
               }} />
             )}
@@ -1355,23 +1374,23 @@ function CheckoutScreen({ onNavigate, onBack, cart }: {
       <div style={{ padding: '0 16px' }}>
         {/* Address Card */}
         <div style={{
-          backgroundColor: '#F9F9F9', borderRadius: 12, padding: 16, marginBottom: 20,
+          backgroundColor: theme.surface, borderRadius: 12, padding: 16, marginBottom: 20,
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Icons.MapPin size={16} color="#111" />
+              <Icons.MapPin size={16} color={theme.text} />
               <span style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                fontSize: 13, fontWeight: 600, color: '#111',
+                fontSize: 13, fontWeight: 600, color: theme.text,
               }}>Delivery Address</span>
             </div>
             <Icons.Edit size={14} color="#CBB89D" />
           </div>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 12, color: '#555', lineHeight: 1.6,
+            fontSize: 12, color: theme.textSecondary, lineHeight: 1.6,
           }}>
-            <strong style={{ color: '#111' }}>Priya Sharma</strong><br />
+            <strong style={{ color: theme.text }}>Priya Sharma</strong><br />
             42, Jubilee Hills, Road No. 10<br />
             Hyderabad, Telangana 500033<br />
             +91 98765 43210
@@ -1382,7 +1401,7 @@ function CheckoutScreen({ onNavigate, onBack, cart }: {
         <div style={{ marginBottom: 20 }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 13, fontWeight: 600, color: '#111', marginBottom: 10,
+            fontSize: 13, fontWeight: 600, color: theme.text, marginBottom: 10,
           }}>Delivery Method</div>
           {[
             { id: 'standard', label: 'Standard Delivery', sub: '5-7 business days', price: 'FREE' },
@@ -1391,28 +1410,28 @@ function CheckoutScreen({ onNavigate, onBack, cart }: {
             <div key={m.id} onClick={() => setDeliveryMethod(m.id)} style={{
               display: 'flex', alignItems: 'center', gap: 12,
               padding: '14px 16px', borderRadius: 10, marginBottom: 8,
-              border: deliveryMethod === m.id ? '1.5px solid #111' : '1px solid #E0E0E0',
+              border: deliveryMethod === m.id ? `1.5px solid ${theme.text}` : `1px solid ${theme.border}`,
               cursor: 'pointer', transition: 'all 0.2s',
-              backgroundColor: deliveryMethod === m.id ? '#FAFAFA' : '#FFFFFF',
+              backgroundColor: deliveryMethod === m.id ? theme.surface : theme.bg,
             }}>
               <div style={{
                 width: 18, height: 18, borderRadius: 9,
-                border: deliveryMethod === m.id ? '5px solid #111' : '2px solid #CCC',
+                border: deliveryMethod === m.id ? `5px solid ${theme.text}` : '2px solid #CCC',
                 transition: 'all 0.2s',
               }} />
               <div style={{ flex: 1 }}>
                 <div style={{
                   fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                  fontSize: 12, fontWeight: 500, color: '#111',
+                  fontSize: 12, fontWeight: 500, color: theme.text,
                 }}>{m.label}</div>
                 <div style={{
                   fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                  fontSize: 10, color: '#999',
+                  fontSize: 10, color: theme.textSecondary,
                 }}>{m.sub}</div>
               </div>
               <span style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                fontSize: 12, fontWeight: 600, color: m.price === 'FREE' ? '#22C55E' : '#111',
+                fontSize: 12, fontWeight: 600, color: m.price === 'FREE' ? '#22C55E' : theme.text,
               }}>{m.price}</span>
             </div>
           ))}
@@ -1420,28 +1439,28 @@ function CheckoutScreen({ onNavigate, onBack, cart }: {
 
         {/* Order Summary */}
         <div style={{
-          backgroundColor: '#F9F9F9', borderRadius: 12, padding: 16, marginBottom: 20,
+          backgroundColor: theme.surface, borderRadius: 12, padding: 16, marginBottom: 20,
         }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 13, fontWeight: 600, color: '#111', marginBottom: 12,
+            fontSize: 13, fontWeight: 600, color: theme.text, marginBottom: 12,
           }}>Order Summary</div>
           {cart.map((item, i) => (
             <div key={i} style={{
               display: 'flex', justifyContent: 'space-between', marginBottom: 6,
               fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 11,
             }}>
-              <span style={{ color: '#666' }}>{item.product.name} × {item.quantity}</span>
-              <span style={{ fontWeight: 500, color: '#111' }}>{formatPrice(item.product.price * item.quantity)}</span>
+              <span style={{ color: theme.textSecondary }}>{item.product.name} × {item.quantity}</span>
+              <span style={{ fontWeight: 500, color: theme.text }}>{formatPrice(item.product.price * item.quantity)}</span>
             </div>
           ))}
           <div style={{
-            borderTop: '1px solid #E0E0E0', marginTop: 8, paddingTop: 8,
+            borderTop: `1px solid ${theme.border}`, marginTop: 8, paddingTop: 8,
             display: 'flex', justifyContent: 'space-between',
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
           }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: '#111' }}>Total</span>
-            <span style={{ fontSize: 15, fontWeight: 700, color: '#111' }}>{formatPrice(total)}</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: theme.text }}>Total</span>
+            <span style={{ fontSize: 15, fontWeight: 700, color: theme.text }}>{formatPrice(total)}</span>
           </div>
         </div>
       </div>
@@ -1449,12 +1468,12 @@ function CheckoutScreen({ onNavigate, onBack, cart }: {
       {/* Fixed Bottom */}
       <div style={{
         position: 'absolute', bottom: 0, left: 0, right: 0,
-        padding: '12px 16px', backgroundColor: '#FFFFFF',
-        borderTop: '1px solid #F0F0F0', zIndex: 100,
+        padding: '12px 16px', backgroundColor: theme.bg,
+        borderTop: `1px solid ${theme.border}`, zIndex: 100,
       }}>
         <button onClick={() => onNavigate('payment')} style={{
           width: '100%', padding: '14px 0', border: 'none', borderRadius: 12,
-          backgroundColor: '#111111', color: '#FFFFFF', fontSize: 14, fontWeight: 600,
+          backgroundColor: theme.text, color: theme.bg, fontSize: 14, fontWeight: 600,
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
           cursor: 'pointer',
           boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
@@ -1466,8 +1485,8 @@ function CheckoutScreen({ onNavigate, onBack, cart }: {
 }
 
 // ─── 8. PAYMENT SCREEN ─────────────────────────────────────────────────────
-function PaymentScreen({ onNavigate, onBack, total }: {
-  onNavigate: (s: string) => void; onBack: () => void; total: number
+function PaymentScreen({ onNavigate, onBack, total, theme }: {
+  onNavigate: (s: string) => void; onBack: () => void; total: number; theme: ThemeType
 }) {
   const [selected, setSelected] = useState('upi')
   const options = [
@@ -1478,16 +1497,16 @@ function PaymentScreen({ onNavigate, onBack, total }: {
   ]
 
   return (
-    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 100 }}>
+    <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 100 }}>
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
-        borderBottom: '1px solid #F0F0F0',
+        borderBottom: `1px solid ${theme.border}`,
       }}>
-        <div onClick={onBack} style={{ cursor: 'pointer' }}><Icons.ArrowLeft size={20} color="#111" /></div>
+        <div onClick={onBack} style={{ cursor: 'pointer' }}><Icons.ArrowLeft size={20} color={theme.text} /></div>
         <div style={{
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 16, fontWeight: 600, color: '#111',
+          fontSize: 16, fontWeight: 600, color: theme.text,
         }}>Payment</div>
       </div>
 
@@ -1495,13 +1514,13 @@ function PaymentScreen({ onNavigate, onBack, total }: {
         {/* Payment Options */}
         <div style={{
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 13, fontWeight: 600, color: '#111', marginBottom: 12,
+          fontSize: 13, fontWeight: 600, color: theme.text, marginBottom: 12,
         }}>Select Payment Method</div>
         {options.map(opt => (
           <div key={opt.id} onClick={() => setSelected(opt.id)} style={{
             display: 'flex', alignItems: 'center', gap: 14,
             padding: '14px 16px', borderRadius: 12, marginBottom: 10,
-            backgroundColor: selected === opt.id ? '#111111' : '#F5F5F5',
+            backgroundColor: selected === opt.id ? theme.text : theme.surface,
             cursor: 'pointer', transition: 'all 0.2s',
           }}>
             <span style={{ fontSize: 20 }}>{opt.icon}</span>
@@ -1509,20 +1528,20 @@ function PaymentScreen({ onNavigate, onBack, total }: {
               <div style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
                 fontSize: 13, fontWeight: 600,
-                color: selected === opt.id ? '#FFFFFF' : '#111',
+                color: selected === opt.id ? theme.bg : theme.text,
               }}>{opt.label}</div>
               <div style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
                 fontSize: 10,
-                color: selected === opt.id ? 'rgba(255,255,255,0.7)' : '#999',
+                color: selected === opt.id ? 'rgba(255,255,255,0.7)' : theme.textSecondary,
               }}>{opt.desc}</div>
             </div>
             <div style={{
               width: 18, height: 18, borderRadius: 9,
-              border: selected === opt.id ? '2.5px solid #FFFFFF' : '2px solid #CCC',
+              border: selected === opt.id ? `2.5px solid ${theme.bg}` : '2px solid #CCC',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-              {selected === opt.id && <div style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFFFFF' }} />}
+              {selected === opt.id && <div style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.bg }} />}
             </div>
           </div>
         ))}
@@ -1543,12 +1562,12 @@ function PaymentScreen({ onNavigate, onBack, total }: {
       {/* Fixed Bottom */}
       <div style={{
         position: 'absolute', bottom: 0, left: 0, right: 0,
-        padding: '12px 16px', backgroundColor: '#FFFFFF',
-        borderTop: '1px solid #F0F0F0', zIndex: 100,
+        padding: '12px 16px', backgroundColor: theme.bg,
+        borderTop: `1px solid ${theme.border}`, zIndex: 100,
       }}>
         <button onClick={() => onNavigate('success')} style={{
           width: '100%', padding: '14px 0', border: 'none', borderRadius: 12,
-          backgroundColor: '#111111', color: '#FFFFFF', fontSize: 14, fontWeight: 600,
+          backgroundColor: theme.text, color: theme.bg, fontSize: 14, fontWeight: 600,
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
           cursor: 'pointer',
           boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
@@ -1560,7 +1579,7 @@ function PaymentScreen({ onNavigate, onBack, total }: {
 }
 
 // ─── 9. ORDER SUCCESS SCREEN ───────────────────────────────────────────────
-function OrderSuccessScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
+function OrderSuccessScreen({ onNavigate, theme }: { onNavigate: (s: string) => void; theme: ThemeType }) {
   const [showCheck, setShowCheck] = useState(false)
   useEffect(() => {
     setTimeout(() => setShowCheck(true), 300)
@@ -1570,7 +1589,7 @@ function OrderSuccessScreen({ onNavigate }: { onNavigate: (s: string) => void })
   const orderId = useMemo(() => 'ZR-' + Math.random().toString(36).substring(2, 8).toUpperCase(), [])
 
   return (
-    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 32 }}>
+    <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 32 }}>
       <div style={{
         display: 'flex', flexDirection: 'column', alignItems: 'center',
         padding: '32px 16px',
@@ -1591,21 +1610,21 @@ function OrderSuccessScreen({ onNavigate }: { onNavigate: (s: string) => void })
 
         <div style={{
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 20, fontWeight: 700, color: '#111', marginBottom: 6, textAlign: 'center',
+          fontSize: 20, fontWeight: 700, color: theme.text, marginBottom: 6, textAlign: 'center',
         }}>Order Placed Successfully!</div>
         <div style={{
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 12, color: '#999', marginBottom: 24,
+          fontSize: 12, color: theme.textSecondary, marginBottom: 24,
         }}>Order ID: {orderId}</div>
 
         {/* Tracking Timeline */}
         <div style={{
-          width: '100%', backgroundColor: '#F9F9F9', borderRadius: 12,
+          width: '100%', backgroundColor: theme.surface, borderRadius: 12,
           padding: 20, marginBottom: 20,
         }}>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 13, fontWeight: 600, color: '#111', marginBottom: 16,
+            fontSize: 13, fontWeight: 600, color: theme.text, marginBottom: 16,
           }}>Order Tracking</div>
           {[
             { label: 'Order Confirmed', active: true },
@@ -1617,16 +1636,16 @@ function OrderSuccessScreen({ onNavigate }: { onNavigate: (s: string) => void })
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <div style={{
                   width: 12, height: 12, borderRadius: 6,
-                  backgroundColor: step.active ? '#22C55E' : '#E0E0E0',
+                  backgroundColor: step.active ? '#22C55E' : theme.border,
                   border: step.active ? 'none' : '2px solid #CCC',
                 }} />
                 {i < 3 && <div style={{
-                  width: 2, height: 20, backgroundColor: step.active ? '#22C55E' : '#E0E0E0',
+                  width: 2, height: 20, backgroundColor: step.active ? '#22C55E' : theme.border,
                 }} />}
               </div>
               <span style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                fontSize: 12, color: step.active ? '#111' : '#999',
+                fontSize: 12, color: step.active ? theme.text : theme.textSecondary,
                 fontWeight: step.active ? 500 : 400,
               }}>{step.label}</span>
             </div>
@@ -1643,14 +1662,14 @@ function OrderSuccessScreen({ onNavigate }: { onNavigate: (s: string) => void })
 
         {/* Buttons */}
         <button style={{
-          width: '100%', padding: '13px 0', border: '1.5px solid #111', borderRadius: 12,
-          backgroundColor: 'transparent', color: '#111', fontSize: 13, fontWeight: 600,
+          width: '100%', padding: '13px 0', border: `1.5px solid ${theme.text}`, borderRadius: 12,
+          backgroundColor: 'transparent', color: theme.text, fontSize: 13, fontWeight: 600,
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
           cursor: 'pointer', marginBottom: 10,
         }}>Track Order</button>
         <button onClick={() => onNavigate('home')} style={{
           width: '100%', padding: '13px 0', border: 'none', borderRadius: 12,
-          backgroundColor: '#111111', color: '#FFFFFF', fontSize: 13, fontWeight: 600,
+          backgroundColor: theme.text, color: theme.bg, fontSize: 13, fontWeight: 600,
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
           cursor: 'pointer',
         }}>Continue Shopping</button>
@@ -1660,7 +1679,7 @@ function OrderSuccessScreen({ onNavigate }: { onNavigate: (s: string) => void })
 }
 
 // ─── 10. PROFILE SCREEN ────────────────────────────────────────────────────
-function ProfileScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
+function ProfileScreen({ onNavigate, theme, darkMode, setDarkMode }: { onNavigate: (s: string) => void; theme: ThemeType; darkMode: boolean; setDarkMode: (v: boolean) => void }) {
   const menuItems = [
     { label: 'My Orders', icon: Icons.Package, screen: 'home' },
     { label: 'Wishlist', icon: Icons.Heart, screen: 'wishlist' },
@@ -1670,11 +1689,11 @@ function ProfileScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
   ]
 
   return (
-    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
+    <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 80 }}>
       {/* Profile Header */}
       <div style={{
         display: 'flex', flexDirection: 'column', alignItems: 'center',
-        padding: '32px 16px 24', backgroundColor: '#FAFAFA',
+        padding: '32px 16px 24', backgroundColor: theme.surface,
       }}>
         <div style={{ position: 'relative', marginBottom: 14 }}>
           <div style={{
@@ -1687,20 +1706,20 @@ function ProfileScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
           <div style={{
             position: 'absolute', bottom: 0, right: 0,
             width: 26, height: 26, borderRadius: 13,
-            backgroundColor: '#111', display: 'flex',
+            backgroundColor: theme.text, display: 'flex',
             alignItems: 'center', justifyContent: 'center',
-            border: '2px solid #FFFFFF',
+            border: `2px solid ${theme.bg}`,
           }}>
             <Icons.Camera size={12} color="#FFF" />
           </div>
         </div>
         <div style={{
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 18, fontWeight: 600, color: '#111', marginBottom: 2,
+          fontSize: 18, fontWeight: 600, color: theme.text, marginBottom: 2,
         }}>Priya Sharma</div>
         <div style={{
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 12, color: '#999',
+          fontSize: 12, color: theme.textSecondary,
         }}>priya.sharma@email.com</div>
       </div>
 
@@ -1709,24 +1728,61 @@ function ProfileScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
         {menuItems.map((item, i) => (
           <div key={i} onClick={() => onNavigate(item.screen)} style={{
             display: 'flex', alignItems: 'center', gap: 14,
-            padding: '14px 0', borderBottom: '1px solid #F5F5F5',
+            padding: '14px 0', borderBottom: `1px solid ${theme.border}`,
             cursor: 'pointer',
           }}>
             <div style={{
               width: 36, height: 36, borderRadius: 10,
-              backgroundColor: '#F5F5F5',
+              backgroundColor: theme.surface,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-              <item.icon size={18} color="#111" />
+              <item.icon size={18} color={theme.text} />
             </div>
             <span style={{
               flex: 1,
               fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-              fontSize: 13, fontWeight: 500, color: '#111',
+              fontSize: 13, fontWeight: 500, color: theme.text,
             }}>{item.label}</span>
-            <Icons.ChevronRight size={16} color="#CCC" />
+            <Icons.ChevronRight size={16} color={theme.textSecondary} />
           </div>
         ))}
+
+        {/* Dark Mode Toggle */}
+        <div onClick={() => setDarkMode(!darkMode)} style={{
+          display: 'flex', alignItems: 'center', gap: 14,
+          padding: '14px 0', borderBottom: `1px solid ${theme.border}`,
+          cursor: 'pointer',
+        }}>
+          <div style={{
+            width: 36, height: 36, borderRadius: 10,
+            backgroundColor: theme.surface,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+            {darkMode ? (
+              <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#FFD700" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            ) : (
+              <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={theme.text} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            )}
+          </div>
+          <span style={{
+            flex: 1,
+            fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+            fontSize: 13, fontWeight: 500, color: theme.text,
+          }}>Dark Mode</span>
+          <div style={{
+            width: 44, height: 24, borderRadius: 12,
+            backgroundColor: darkMode ? theme.text : '#E0E0E0',
+            position: 'relative', transition: 'all 0.3s',
+          }}>
+            <div style={{
+              width: 20, height: 20, borderRadius: 10,
+              backgroundColor: '#FFF', position: 'absolute',
+              top: 2, left: darkMode ? 22 : 2,
+              transition: 'all 0.3s',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+            }} />
+          </div>
+        </div>
       </div>
 
       {/* Logout */}
@@ -1744,30 +1800,31 @@ function ProfileScreen({ onNavigate }: { onNavigate: (s: string) => void }) {
 }
 
 // ─── 11. WISHLIST SCREEN ───────────────────────────────────────────────────
-function WishlistScreen({ onBack, onSelectProduct, wishlist, toggleWishlist }: {
+function WishlistScreen({ onBack, onSelectProduct, wishlist, toggleWishlist, theme }: {
   onBack: () => void
   onSelectProduct: (p: Product) => void
   wishlist: number[]
   toggleWishlist: (id: number) => void
+  theme: ThemeType
 }) {
   const wishlisted = products.filter(p => wishlist.includes(p.id))
 
   return (
-    <div style={{ width: '100%', height: '100%', backgroundColor: '#FFFFFF', overflowY: 'auto', paddingBottom: 80 }}>
+    <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 80 }}>
       {/* Header */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px',
-        borderBottom: '1px solid #F0F0F0', position: 'sticky', top: 0,
-        backgroundColor: '#FFFFFF', zIndex: 50,
+        borderBottom: `1px solid ${theme.border}`, position: 'sticky', top: 0,
+        backgroundColor: theme.bg, zIndex: 50,
       }}>
-        <div onClick={onBack} style={{ cursor: 'pointer' }}><Icons.ArrowLeft size={20} color="#111" /></div>
+        <div onClick={onBack} style={{ cursor: 'pointer' }}><Icons.ArrowLeft size={20} color={theme.text} /></div>
         <div style={{
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 16, fontWeight: 600, color: '#111',
+          fontSize: 16, fontWeight: 600, color: theme.text,
         }}>My Wishlist</div>
         <div style={{
           marginLeft: 'auto', fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-          fontSize: 12, color: '#999',
+          fontSize: 12, color: theme.textSecondary,
         }}>{wishlisted.length} item{wishlisted.length !== 1 ? 's' : ''}</div>
       </div>
 
@@ -1777,20 +1834,20 @@ function WishlistScreen({ onBack, onSelectProduct, wishlist, toggleWishlist }: {
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
           height: '60%', gap: 16,
         }}>
-          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#DDD" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke={theme.border} strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
           </svg>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 16, fontWeight: 600, color: '#999',
+            fontSize: 16, fontWeight: 600, color: theme.textSecondary,
           }}>Your wishlist is empty</div>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            fontSize: 12, color: '#BBB',
+            fontSize: 12, color: theme.textSecondary,
           }}>Save items you love for later</div>
           <button onClick={onBack} style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-            padding: '10px 24px', backgroundColor: '#111', color: '#FFF',
+            padding: '10px 24px', backgroundColor: theme.text, color: theme.bg,
             border: 'none', borderRadius: 24, fontSize: 12, fontWeight: 600,
             cursor: 'pointer', marginTop: 8,
           }}>Start Shopping</button>
@@ -1804,8 +1861,8 @@ function WishlistScreen({ onBack, onSelectProduct, wishlist, toggleWishlist }: {
             <div key={p.id} className="listing-card-item" onClick={() => onSelectProduct(p)} style={{ cursor: 'pointer', borderRadius: 12 }}>
               <div style={{
                 width: '100%', aspectRatio: '3/4', borderRadius: 12, overflow: 'hidden',
-                position: 'relative', backgroundColor: '#F5F5F5', marginBottom: 8,
-                boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
+                position: 'relative', backgroundColor: theme.surface, marginBottom: 8,
+                boxShadow: theme.shadow,
               }}>
                 <img src={ASSET(p.image)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 {/* Gradient overlay */}
@@ -1837,7 +1894,7 @@ function WishlistScreen({ onBack, onSelectProduct, wishlist, toggleWishlist }: {
               </div>
               <div style={{
                 fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-                fontSize: 11, fontWeight: 600, color: '#111', marginBottom: 2,
+                fontSize: 11, fontWeight: 600, color: theme.text, marginBottom: 2,
                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                 letterSpacing: 0.2,
               }}>{p.name}</div>
@@ -1845,10 +1902,10 @@ function WishlistScreen({ onBack, onSelectProduct, wishlist, toggleWishlist }: {
                 {p.originalPrice ? (
                   <span className="price-tag-discount" style={{ fontSize: 10, padding: '1px 6px' }}>
                     <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 700, color: '#E53E3E' }}>{formatPrice(p.price)}</span>
-                    <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 8, color: '#999', textDecoration: 'line-through' }}>{formatPrice(p.originalPrice)}</span>
+                    <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 8, color: theme.textSecondary, textDecoration: 'line-through' }}>{formatPrice(p.originalPrice)}</span>
                   </span>
                 ) : (
-                  <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 600, color: '#111' }}>{formatPrice(p.price)}</span>
+                  <span style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 12, fontWeight: 600, color: theme.text }}>{formatPrice(p.price)}</span>
                 )}
               </div>
               <RatingStars rating={p.rating} size={9} />
@@ -2012,6 +2069,19 @@ export default function Home() {
   const [screenHistory, setScreenHistory] = useState<string[]>([])
   const [transitionDir, setTransitionDir] = useState<'left' | 'right' | 'none'>('none')
   const [toast, setToast] = useState<ToastData | null>(null)
+  const [darkMode, setDarkMode] = useState(false)
+
+  const theme = darkMode ? {
+    bg: '#111111', cardBg: '#1A1A1A', text: '#FFFFFF', textSecondary: '#AAAAAA',
+    surface: '#222222', border: '#333333', inputBg: '#2A2A2A', chipBg: '#333333',
+    chipText: '#FFFFFF', navBg: '#111111', navBorder: '#333333',
+    heroOverlay: 'rgba(0,0,0,0.85)', shadow: '0 4px 20px rgba(0,0,0,0.3)',
+  } : {
+    bg: '#FFFFFF', cardBg: '#FFFFFF', text: '#111111', textSecondary: '#666666',
+    surface: '#F5F5F5', border: '#E0E0E0', inputBg: '#F5F5F5', chipBg: '#F5F5F5',
+    chipText: '#111111', navBg: '#FFFFFF', navBorder: '#F0F0F0',
+    heroOverlay: 'rgba(0,0,0,0.72)', shadow: '0 4px 20px rgba(0,0,0,0.08)',
+  }
 
   const showToast = useCallback((message: string, type: ToastData['type'] = 'success') => {
     setToast({ message, type })
@@ -2110,20 +2180,20 @@ export default function Home() {
 
   const renderScreen = () => {
     switch (currentScreen) {
-      case 'splash': return <SplashScreen />
-      case 'home': return <HomeScreen onNavigate={navigateTo} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
-      case 'search': return <SearchScreen onNavigate={navigateTo} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
-      case 'listing': return <ListingScreen onSelectProduct={handleSelectProduct} onBack={goBack} wishlist={wishlist} toggleWishlist={toggleWishlist} />
+      case 'splash': return <SplashScreen theme={theme} />
+      case 'home': return <HomeScreen onNavigate={navigateTo} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} />
+      case 'search': return <SearchScreen onNavigate={navigateTo} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} />
+      case 'listing': return <ListingScreen onSelectProduct={handleSelectProduct} onBack={goBack} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} />
       case 'detail': return selectedProduct ? (
-        <ProductDetailScreen product={selectedProduct} onBack={goBack} onAddToCart={(p, c, s) => { addToCart(p, c, s) }} wishlist={wishlist} toggleWishlist={toggleWishlist} />
+        <ProductDetailScreen product={selectedProduct} onBack={goBack} onAddToCart={(p, c, s) => { addToCart(p, c, s) }} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} />
       ) : null
-      case 'cart': return <CartScreen cart={cart} onUpdateQty={updateCartQty} onRemove={removeFromCart} onNavigate={navigateTo} onApplyCoupon={applyCoupon} />
-      case 'checkout': return <CheckoutScreen onNavigate={navigateTo} onBack={goBack} cart={cart} />
-      case 'payment': return <PaymentScreen onNavigate={navigateTo} onBack={goBack} total={cartTotal} />
-      case 'success': return <OrderSuccessScreen onNavigate={navigateTo} />
-      case 'profile': return <ProfileScreen onNavigate={handleNav} />
-      case 'wishlist': return <WishlistScreen onBack={goBack} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} />
-      default: return <SplashScreen />
+      case 'cart': return <CartScreen cart={cart} onUpdateQty={updateCartQty} onRemove={removeFromCart} onNavigate={navigateTo} onApplyCoupon={applyCoupon} theme={theme} />
+      case 'checkout': return <CheckoutScreen onNavigate={navigateTo} onBack={goBack} cart={cart} theme={theme} />
+      case 'payment': return <PaymentScreen onNavigate={navigateTo} onBack={goBack} total={cartTotal} theme={theme} />
+      case 'success': return <OrderSuccessScreen onNavigate={navigateTo} theme={theme} />
+      case 'profile': return <ProfileScreen onNavigate={handleNav} theme={theme} darkMode={darkMode} setDarkMode={setDarkMode} />
+      case 'wishlist': return <WishlistScreen onBack={goBack} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} />
+      default: return <SplashScreen theme={theme} />
     }
   }
 
@@ -2134,7 +2204,9 @@ export default function Home() {
       <style dangerouslySetInnerHTML={{ __html: premiumStyles }} />
       <div style={{
         width: '100%', minHeight: '100vh',
-        background: 'linear-gradient(145deg, #F5F2ED 0%, #E8E3DC 30%, #D9D3CB 60%, #E8E3DC 80%, #F5F2ED 100%)',
+        background: darkMode
+          ? 'linear-gradient(145deg, #1A1A1A 0%, #111111 30%, #0A0A0A 60%, #111111 80%, #1A1A1A 100%)'
+          : 'linear-gradient(145deg, #F5F2ED 0%, #E8E3DC 30%, #D9D3CB 60%, #E8E3DC 80%, #F5F2ED 100%)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         fontFamily: 'var(--font-poppins), Poppins, sans-serif',
         padding: 20,
@@ -2162,7 +2234,7 @@ export default function Home() {
           borderRadius: 42,
           overflow: 'hidden',
           position: 'relative',
-          backgroundColor: '#FFFFFF',
+          backgroundColor: theme.bg,
         }}>
           {/* Dynamic Island */}
           <div style={{
@@ -2176,18 +2248,26 @@ export default function Home() {
             position: 'absolute', top: 0, left: 0, right: 0,
             height: 48, display: 'flex', justifyContent: 'space-between',
             alignItems: 'flex-end', padding: '0 24px 4px',
-            zIndex: 150, color: '#111', fontSize: 12, fontWeight: 600,
+            zIndex: 150, color: theme.text, fontSize: 12, fontWeight: 600,
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
           }}>
             <span>9:41</span>
             <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
-              <svg width={14} height={14} viewBox="0 0 24 24" fill="#111"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
-              <svg width={14} height={14} viewBox="0 0 24 24" fill="#111"><rect x="2" y="6" width="18" height="12" rx="2" stroke="#111" strokeWidth="1.5" fill="none"/><rect x="4" y="8" width="12" height="8" rx="1" fill="#111"/><rect x="21" y="10" width="2" height="4" rx="0.5" fill="#111"/></svg>
+              {/* Moon/Sun toggle icon */}
+              <div onClick={() => setDarkMode(!darkMode)} style={{ cursor: 'pointer', marginLeft: 6, display: 'flex', alignItems: 'center' }}>
+                {darkMode ? (
+                  <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#FFD700" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                ) : (
+                  <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={theme.text} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                )}
+              </div>
+              <svg width={14} height={14} viewBox="0 0 24 24" fill={theme.text}><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+              <svg width={14} height={14} viewBox="0 0 24 24" fill={theme.text}><rect x="2" y="6" width="18" height="12" rx="2" stroke={theme.text} strokeWidth="1.5" fill="none"/><rect x="4" y="8" width="12" height="8" rx="1" fill={theme.text}/><rect x="21" y="10" width="2" height="4" rx="0.5" fill={theme.text}/></svg>
             </div>
           </div>
 
           {/* Toast Notification */}
-          <ToastNotification toast={toast} />
+          <ToastNotification toast={toast} theme={theme} />
 
           {/* Screen Content - with slide transitions */}
           <div className={transitionDir === 'left' ? 'screen-slide-left-enter' : transitionDir === 'right' ? 'screen-slide-right-enter' : ''} style={{
@@ -2204,13 +2284,14 @@ export default function Home() {
               onNavigate={handleNav}
               cartCount={cart.length}
               wishlistCount={wishlist.length}
+              theme={theme}
             />
           )}
 
           {/* Home Indicator */}
           <div style={{
             position: 'absolute', bottom: 6, left: '50%', transform: 'translateX(-50%)',
-            width: 134, height: 5, borderRadius: 3, backgroundColor: '#111',
+            width: 134, height: 5, borderRadius: 3, backgroundColor: theme.text,
             zIndex: 200, opacity: 0.2,
           }} />
         </div>

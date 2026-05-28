@@ -522,3 +522,102 @@ The Zara High-Fidelity Mobile Shopping Prototype is functional with all 10 scree
 4. **Animation Polish**: Refine all micro-interactions with spring physics
 5. **Share Button**: Add share product functionality
 6. **Order History**: Add order tracking details in Profile
+
+---
+
+# Task ID: 12a — Dark Mode Support for Zara Mobile Shopping Prototype
+
+## Date: 2024-01-01
+
+## Summary
+Added comprehensive dark mode support to the Zara mobile shopping prototype. Implemented a theme system with a `ThemeType` interface, `darkMode` boolean state, and a theme object that dynamically switches between light and dark color palettes. All 11 screens now fully support dark mode with theme-aware colors throughout.
+
+## Files Modified
+- `/home/z/my-project/src/app/page.tsx` — Complete dark mode implementation across all components
+
+## Changes Made
+
+### 1. Theme Infrastructure
+- Added `ThemeType` interface with 13 properties: `bg`, `cardBg`, `text`, `textSecondary`, `surface`, `border`, `inputBg`, `chipBg`, `chipText`, `navBg`, `navBorder`, `heroOverlay`, `shadow`
+- Added `darkMode` boolean state in `Home` component: `const [darkMode, setDarkMode] = useState(false)`
+- Created `theme` object that dynamically switches based on `darkMode`:
+  - **Light**: bg=#FFFFFF, text=#111111, surface=#F5F5F5, border=#E0E0E0, textSecondary=#666666
+  - **Dark**: bg=#111111, text=#FFFFFF, surface=#222222, border=#333333, textSecondary=#AAAAAA
+
+### 2. Theme Propagation
+- All 11 screen components now accept `theme: ThemeType` prop
+- Profile screen additionally accepts `darkMode: boolean` and `setDarkMode: (v: boolean) => void`
+- BottomNav, ProductCard, and ToastNotification also receive theme
+- `renderScreen()` passes theme to every screen component
+
+### 3. Color Replacements (Per Screen)
+Replaced all hardcoded colors with theme references across every component:
+
+- **SplashScreen**: bg → `theme.bg`, text → `theme.text`, subtitle → `theme.textSecondary`, progress bar → `theme.border`
+- **HomeScreen**: bg, sticky header bg, search bar bg/text, hero overlay, categories bg/border, section headings, product card surface/text
+- **BottomNav**: nav bg, active/inactive icon colors, active label, active dot, active background highlight (dark-aware: `rgba(255,255,255,0.06)` vs `rgba(17,17,17,0.05)`)
+- **ProductCard**: image placeholder bg, product name text, price text, secondary price text
+- **SearchScreen**: bg, search input border/color, trending chips bg/text, filter chips, recent search text/borders, results text, empty state colors
+- **ListingScreen**: bg, header bg/text/border, filter bar bg/text/border, product grid text/surface
+- **ProductDetailScreen**: bg, header bg, back/heart button surface, image bg, dots, title/price/rating text, size selector, color selector, description text, similar products text, bottom bar bg/border
+- **CartScreen**: bg, header text/border, cart item text/surface/border, qty buttons, coupon input, price breakdown surface/text/border, bottom bar
+- **CheckoutScreen**: bg, header, stepper dots/lines/labels, address card surface/text, delivery method selection, order summary, bottom bar
+- **PaymentScreen**: bg, header, payment option cards (selected uses `theme.text` bg), security badge, bottom bar
+- **OrderSuccessScreen**: bg, check animation, text, timeline surface/dots, buttons
+- **ProfileScreen**: bg, header surface, avatar border, menu items surface/text/border, camera icon bg
+- **WishlistScreen**: bg, header bg/text/border, product grid, empty state
+- **ToastNotification**: info toast uses `theme.text` for background
+
+### 4. Dark Mode Toggle in Profile Screen
+- Added "Dark Mode" row after the existing menu items
+- Moon icon (light mode) / Sun icon with gold stroke (dark mode) in the icon circle
+- Toggle switch with smooth 0.3s transition:
+  - Light: gray track (#E0E0E0), white knob on left
+  - Dark: dark track (theme.text), white knob on right
+- Click on entire row toggles dark mode
+
+### 5. Moon/Sun Icon in Status Bar
+- Added clickable moon/sun icon in the phone status bar (right side, before wifi/battery icons)
+- Light mode: moon crescent SVG (stroke: `theme.text`)
+- Dark mode: sun SVG with rays (stroke: #FFD700)
+- Clicking toggles dark mode instantly
+- Size: 14×14px to match other status bar icons
+
+### 6. Outer Page Background
+- Light mode: warm beige gradient `linear-gradient(145deg, #F5F2ED, #E8E3DC, #D9D3CB, ...)`
+- Dark mode: dark gradient `linear-gradient(145deg, #1A1A1A, #111111, #0A0A0A, ...)`
+
+### 7. Screen Area & Home Indicator
+- Screen area background uses `theme.bg` instead of hardcoded `#FFFFFF`
+- Home indicator uses `theme.text` color (subtle, 0.2 opacity)
+- Status bar text/icons use `theme.text`
+
+### 8. Accent Colors Preserved
+The following colors remain the same in both modes:
+- Red accent (#E53E3E) — sale badges, heart fills, error toasts, logout button
+- Green accent (#22C55E) — success toasts, free delivery, active tracking dots
+- Yellow accent (#FBBF24) — star ratings
+- Gold/Khaki (#CBB89D, #D9C6B0, #8B7355, #6B5B3E) — brand colors, "See All" links, nav border gradient
+- Badge colors (#111 for NEW, #CBB89D for BESTSELLER, #1a1a2e for PREMIUM)
+
+### 9. Buttons & CTAs in Dark Mode
+- Primary CTA buttons use `theme.text` as background and `theme.bg` as text color
+- In dark mode: white button on dark bg → dark button on white bg
+- Selected states (size buttons, payment options) use `theme.text`/`theme.bg` inversion
+- This creates a premium, high-contrast look in both modes
+
+## Dark Mode Color Palette (Zara-Inspired)
+```
+Background:     #111111 (rich black)
+Card/Surface:   #222222 (dark charcoal)
+Input/Chip BG:  #2A2A2A / #333333
+Borders:        #333333 (subtle dark borders)
+Primary Text:   #FFFFFF (pure white)
+Secondary Text: #AAAAAA (medium gray)
+Nav Background: #111111 (matches bg)
+Hero Overlay:   rgba(0,0,0,0.85) (deeper overlay)
+Shadows:        0 4px 20px rgba(0,0,0,0.3) (more pronounced)
+```
+
+## Lint Status
+✅ Zero errors — `bun run lint` passes cleanly
