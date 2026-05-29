@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
+  allowedDevOrigins: ['tiny-junior-playroom.ngrok-free.dev'],
 };
 
 export default nextConfig;

@@ -293,9 +293,11 @@ function BottomNav({ active, onNavigate, cartCount, wishlistCount, theme }: { ac
   return (
     <div className={darkModeHelper(theme, 'bottom-nav-glass-dark', 'bottom-nav-glass')} style={{
       position: 'absolute', bottom: 0, left: 0, right: 0,
-      height: 72,
+      height: 'calc(72px + env(safe-area-inset-bottom))',
       display: 'flex', alignItems: 'center', justifyContent: 'space-around',
-      paddingBottom: 8, zIndex: 100,
+      // Keep icons above the iOS home indicator area
+      paddingBottom: 'calc(8px + env(safe-area-inset-bottom))', zIndex: 100,
+      boxSizing: 'border-box',
     }}>
       {tabs.map(t => {
         const isActive = active === t.id
@@ -306,6 +308,10 @@ function BottomNav({ active, onNavigate, cartCount, wishlistCount, theme }: { ac
             padding: '6px 10px',
             borderRadius: 10,
             backgroundColor: isActive ? (theme.bg === '#111111' ? 'rgba(255,255,255,0.06)' : 'rgba(17,17,17,0.05)') : 'transparent',
+            flex: '1 1 0',
+            maxWidth: 76,
+            minWidth: 0,
+            textAlign: 'center',
           }}>
             <div style={{ position: 'relative' }}>
               <t.Icon size={21} color={isActive ? theme.text : theme.textSecondary} />
@@ -336,6 +342,13 @@ function BottomNav({ active, onNavigate, cartCount, wishlistCount, theme }: { ac
               fontSize: 9, fontWeight: isActive ? 600 : 400,
               color: isActive ? theme.text : theme.textSecondary,
               fontFamily: 'var(--font-poppins), Poppins, sans-serif',
+              lineHeight: 1.1,
+              textAlign: 'center',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              width: '100%',
+              display: 'block',
             }}>{t.label}</span>
             {/* Active indicator dot */}
             {isActive && (
@@ -371,10 +384,10 @@ function SplashScreen({ theme }: { theme: ThemeType }) {
       {[...Array(6)].map((_, i) => (
         <div key={i} className="splash-sparkle" style={{
           position: 'absolute',
-          left: `${30 + Math.random() * 40}%`,
-          top: `${35 + Math.random() * 20}%`,
-          width: 4 + Math.random() * 4,
-          height: 4 + Math.random() * 4,
+          left: `${30 + (i * 13 % 40)}%`,
+          top: `${35 + (i * 17 % 20)}%`,
+          width: 4 + (i * 7) % 4,
+          height: 4 + (i * 11) % 4,
           borderRadius: '50%',
           backgroundColor: '#CBB89D',
           opacity: 0.6,
@@ -679,7 +692,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
             transition: 'text-decoration-color 0.2s',
           }} className="see-all-link">See All</span>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'flex-start', gap: 20, overflowX: 'auto' }}>
+        <div className="category-carousel" style={{ display: 'flex', justifyContent: 'flex-start', gap: 20, overflowX: 'auto' }}>
           {[
             { label: 'Women', img: 'cat-women', key: 'women' },
             { label: 'Men', img: 'cat-men', key: 'men' },
@@ -731,7 +744,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
             transition: 'text-decoration-color 0.2s',
           }} className="see-all-link">See All</span>
         </div>
-        <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
+        <div className="product-carousel" style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
           {trending.map(p => (
             <ProductCard key={p.id} product={p} onSelect={onSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} />
           ))}
@@ -755,7 +768,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
             transition: 'text-decoration-color 0.2s',
           }} className="see-all-link">See All</span>
         </div>
-        <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
+        <div className="product-carousel" style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
           {recommended.map(p => (
             <ProductCard key={p.id} product={p} onSelect={onSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} />
           ))}
@@ -787,7 +800,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
             letterSpacing: 0.3, textDecoration: 'underline', textUnderlineOffset: 3,
           }} className="see-all-link">See All</span>
         </div>
-        <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
+        <div className="product-carousel" style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
           {products.filter(p => p.badge === 'NEW').map(p => (
             <ProductCard key={p.id} product={p} onSelect={onSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} />
           ))}
@@ -810,7 +823,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
             letterSpacing: 0.3, textDecoration: 'underline', textUnderlineOffset: 3,
           }} className="see-all-link">See All</span>
         </div>
-        <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
+        <div className="product-carousel" style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
           {products.filter(p => p.reviews >= 150).sort((a,b) => b.rating - a.rating).map(p => (
             <ProductCard key={p.id} product={p} onSelect={onSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} />
           ))}
@@ -829,7 +842,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
               fontSize: 18, fontWeight: 700, color: theme.text, letterSpacing: 0.8,
             }}>Recently Viewed</div>
           </div>
-          <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
+          <div className="product-carousel" style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingLeft: 16, paddingRight: 16 }}>
             {recentlyViewed.map(id => {
               const p = products.find(pr => pr.id === id)
               if (!p) return null
@@ -839,12 +852,10 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
         </div>
       )}
 
-      {/* Section Divider */}
-      {recentlyViewed.length > 0 && <div style={{ height: 6, background: 'linear-gradient(180deg, transparent, rgba(203,184,157,0.08), transparent)', margin: '0 0' }} />}
 
       {/* For You - Personalized Picks */}
-      <div className="section-appear" style={{ marginBottom: 28, borderLeft: '3px solid #CBB89D', marginLeft: 16, paddingLeft: 13, marginTop: 4 }}>
-        <div style={{ padding: '0 16px', marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="section-appear for-you-section" style={{ margin: '4px 16px 28px', paddingLeft: 0, overflow: 'hidden' }}>
+        <div style={{ padding: 0, marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{
               width: 24, height: 24, borderRadius: 12,
@@ -864,14 +875,14 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
             letterSpacing: 0.3, textDecoration: 'underline', textUnderlineOffset: 3,
           }}>See All</span>
         </div>
-        <div style={{ padding: '0 16px' }}>
-          <div style={{
+        <div style={{ padding: 0 }}>
+          <div className="for-you-grid" style={{
             display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12,
           }}>
             {[products[2], products[4], products[8], products[9]].map(p => {
               const isWished = wishlist.includes(p.id)
               return (
-                <div key={p.id} className="listing-card-item" onClick={() => onSelectProduct(p)} style={{ cursor: 'pointer', borderRadius: 12, position: 'relative' }}>
+                <div key={p.id} className="listing-card-item for-you-card" onClick={() => onSelectProduct(p)} style={{ cursor: 'pointer', borderRadius: 12, position: 'relative', minWidth: 0, overflow: 'hidden' }}>
                   <div style={{
                     width: '100%', aspectRatio: '3/4', borderRadius: 12, overflow: 'hidden',
                     position: 'relative', backgroundColor: theme.surface, marginBottom: 8,
@@ -928,7 +939,7 @@ function HomeScreen({ onNavigate, onSelectProduct, wishlist, toggleWishlist, the
 
       {/* Chat Support FAB */}
       <div onClick={() => showToast('Chat support coming soon!', 'info')} style={{
-        position: 'fixed', bottom: 90, right: 24,
+        position: 'absolute', bottom: 'calc(88px + env(safe-area-inset-bottom))', right: 18,
         width: 50, height: 50, borderRadius: 25,
         background: 'linear-gradient(135deg, #CBB89D, #D9C6B0)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -971,10 +982,11 @@ function ProductCard({ product, onSelect, wishlist, toggleWishlist, theme }: {
 
   return (
     <div className="product-card-item" onClick={() => onSelect(product)} style={{
-      flex: '0 0 150px', cursor: 'pointer', position: 'relative', borderRadius: 12,
+      flex: '0 0 clamp(136px, 37.5vw, 150px)', cursor: 'pointer', position: 'relative', borderRadius: 12,
+      minWidth: 0,
     }}>
-      <div style={{
-        width: 150, height: 190, borderRadius: 12, overflow: 'hidden',
+      <div className="product-card-media" style={{
+        width: '100%', aspectRatio: '150 / 190', borderRadius: 12, overflow: 'hidden',
         marginBottom: 8, position: 'relative', backgroundColor: theme.surface,
         boxShadow: '0 4px 20px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.5)',
         border: '1px solid rgba(0,0,0,0.04)',
@@ -1505,8 +1517,9 @@ function ListingScreen({ onSelectProduct, onBack, wishlist, toggleWishlist, them
 }
 
 // ─── 5. PRODUCT DETAIL SCREEN ──────────────────────────────────────────────
-function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWishlist, theme, onShowReviews, onShowSizeGuide, onShare, onShowImageZoom, onSelectProduct }: {
+function ProductDetailScreen({ product, onBack, onAddToCart, onGoToCart, wishlist, toggleWishlist, theme, onShowReviews, onShowSizeGuide, onShare, onShowImageZoom, onSelectProduct }: {
   product: Product; onBack: () => void; onAddToCart: (p: Product, color: string, size: string) => void
+  onGoToCart: () => void
   wishlist: number[]; toggleWishlist: (id: number) => void; theme: ThemeType
   onShowReviews: () => void; onShowSizeGuide: () => void; onShare: () => void; onShowImageZoom: () => void; onSelectProduct: (p: Product) => void
 }) {
@@ -1526,7 +1539,7 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
     }
     setAddedAnim(true)
     setQty(1)
-    setTimeout(() => setAddedAnim(false), 600)
+    onGoToCart()
   }
 
   const similar = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 3)
@@ -1847,11 +1860,11 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
             fontSize: 14, fontWeight: 600, color: theme.text, marginBottom: 12,
           }}>Similar Products</div>
-          <div style={{ display: 'flex', gap: 12, overflowX: 'auto' }}>
+          <div className="product-carousel mini-product-carousel" style={{ display: 'flex', gap: 12, overflowX: 'auto' }}>
             {similar.map(p => (
               <div key={p.id} style={{ flex: '0 0 120px' }}>
                 <div style={{
-                  width: 120, height: 150, borderRadius: 10, overflow: 'hidden',
+                  width: '100%', aspectRatio: '120 / 150', borderRadius: 10, overflow: 'hidden',
                   marginBottom: 6, backgroundColor: theme.surface,
                 }}>
                   <img src={ASSET(p.image)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -1884,11 +1897,11 @@ function ProductDetailScreen({ product, onBack, onAddToCart, wishlist, toggleWis
               fontSize: 14, fontWeight: 600, color: theme.text,
             }}>Complete the Look</div>
           </div>
-          <div style={{ display: 'flex', gap: 10, overflowX: 'auto' }}>
+          <div className="product-carousel mini-product-carousel" style={{ display: 'flex', gap: 10, overflowX: 'auto' }}>
             {products.filter(p => p.id !== product.id).slice(0, 3).map(p => (
               <div key={p.id} onClick={() => { onSelectProduct(p) }} style={{ flex: '0 0 100px', cursor: 'pointer' }}>
                 <div style={{
-                  width: 100, height: 125, borderRadius: 10, overflow: 'hidden',
+                  width: '100%', aspectRatio: '100 / 125', borderRadius: 10, overflow: 'hidden',
                   marginBottom: 6, backgroundColor: theme.surface,
                   border: `1px solid ${theme.border}`,
                 }}>
@@ -1967,7 +1980,11 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon, th
   const total = subtotal - discount - couponAmount + delivery
 
   return (
-    <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 100 }}>
+    <div className="cart-screen" style={{
+      width: '100%', height: '100%', backgroundColor: theme.bg,
+      overflowY: 'auto', overflowX: 'hidden',
+      paddingBottom: 'calc(180px + env(safe-area-inset-bottom))',
+    }}>
       {/* Pull-to-Refresh Indicator */}
       <PullRefreshIndicator />
 
@@ -2241,7 +2258,7 @@ function CartScreen({ cart, onUpdateQty, onRemove, onNavigate, onApplyCoupon, th
 
       {/* Fixed Bottom */}
       {cart.length > 0 && (
-        <div style={{
+        <div className="cart-checkout-bar" style={{
           position: 'absolute', bottom: 0, left: 0, right: 0,
           padding: '12px 16px', backgroundColor: theme.bg,
           borderTop: `1px solid ${theme.border}`, zIndex: 100,
@@ -2329,7 +2346,9 @@ function CheckoutScreen({ onNavigate, onBack, cart, theme, onEditAddress }: {
                 fontSize: 13, fontWeight: 600, color: theme.text,
               }}>Delivery Address</span>
             </div>
-            <Icons.Edit size={14} color="#CBB89D" onClick={onEditAddress} style={{ cursor: 'pointer' }} />
+            <div onClick={onEditAddress} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Icons.Edit size={14} color="#CBB89D" />
+            </div>
           </div>
           <div style={{
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
@@ -2562,7 +2581,10 @@ function OrderSuccessScreen({ onNavigate, theme }: { onNavigate: (s: string) => 
   }, [])
 
   // Fix: Generate order ID once with useMemo
-  const orderId = useMemo(() => 'ZR-' + Math.random().toString(36).substring(2, 8).toUpperCase(), [])
+  const orderId = useMemo(() => 'ZR-' + 'A7F3K2', [])
+
+  // NOTE: Keep SplashScreen render deterministic to avoid hydration mismatches.
+  // The splash sparkle positions MUST NOT use Math.random() during SSR/initial render.
 
   return (
     <div style={{ width: '100%', height: '100%', backgroundColor: theme.bg, overflowY: 'auto', paddingBottom: 32 }}>
@@ -2744,7 +2766,7 @@ function ProfileScreen({ onNavigate, theme, darkMode, setDarkMode, wishlistCount
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontFamily: 'var(--font-poppins), Poppins, sans-serif',
               fontSize: 28, fontWeight: 600, color: '#FFF',
-            }}>PS</div>
+            }}>SR</div>
           </div>
           <div style={{
             position: 'absolute', bottom: 0, right: 0,
@@ -2759,11 +2781,11 @@ function ProfileScreen({ onNavigate, theme, darkMode, setDarkMode, wishlistCount
         <div style={{
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
           fontSize: 18, fontWeight: 600, color: theme.text, marginBottom: 2,
-        }}>Priya Sharma</div>
+        }}>SADIK RAZA</div>
         <div style={{
           fontFamily: 'var(--font-poppins), Poppins, sans-serif',
           fontSize: 12, color: theme.textSecondary,
-        }}>priya.sharma@email.com</div>
+        }}>sadik.raza@email.com</div>
         {/* Gold Member Badge */}
         <div style={{
           marginTop: 8, display: 'inline-flex', alignItems: 'center', gap: 6,
@@ -2815,7 +2837,7 @@ function ProfileScreen({ onNavigate, theme, darkMode, setDarkMode, wishlistCount
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
             <div>
               <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, fontWeight: 700, color: '#CBB89D', letterSpacing: 2, marginBottom: 4 }}>ZARA CLUB</div>
-              <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 16, fontWeight: 600, color: '#FFFFFF' }}>Priya Sharma</div>
+              <div style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 16, fontWeight: 600, color: '#FFFFFF' }}>Sadik Raza</div>
             </div>
             <div style={{
               padding: '4px 10px', borderRadius: 12,
@@ -3481,7 +3503,9 @@ function OrderHistoryScreen({ onBack, theme }: { onBack: () => void; theme: Them
                   fontFamily: 'var(--font-poppins), Poppins, sans-serif', fontSize: 10, fontWeight: 600,
                   padding: '3px 8px', borderRadius: 4, backgroundColor: `${order.statusColor}18`, color: order.statusColor,
                 }}>{order.status}</span>
-                <Icons.ChevronRight size={16} color={theme.textSecondary} style={{ transform: expandedOrder === order.id ? 'rotate(90deg)' : 'rotate(0)', transition: 'transform 0.2s' }} />
+                <div style={{ transform: expandedOrder === order.id ? 'rotate(90deg)' : 'rotate(0)', transition: 'transform 0.2s', display: 'flex' }}>
+                  <Icons.ChevronRight size={16} color={theme.textSecondary} />
+                </div>
               </div>
             </div>
 
@@ -3906,6 +3930,202 @@ function OnboardingOverlay({ theme, onComplete }: { theme: ThemeType; onComplete
 
 // ─── CSS KEYFRAME ANIMATIONS ────────────────────────────────────────────────
 const premiumStyles = `
+  :root {
+    --zara-safe-left: env(safe-area-inset-left, 0px);
+    --zara-safe-right: env(safe-area-inset-right, 0px);
+    --zara-safe-top: env(safe-area-inset-top, 0px);
+    --zara-safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    margin: 0 !important;
+    overflow: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+    display: none !important;
+  }
+  .zara-stage {
+    width: 100dvw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-width: 100dvw !important;
+    max-height: 100dvh !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    isolation: isolate;
+  }
+  @supports (height: 100svh) {
+    .zara-stage {
+      height: 100svh !important;
+      min-height: 100svh !important;
+      max-height: 100svh !important;
+    }
+  }
+  @media (min-width: 520px) and (min-height: 990px) {
+    .zara-stage {
+      padding: 20px !important;
+    }
+  }
+  .zara-phone-frame {
+    width: min(430px, 100dvw, calc(100dvh * 430 / 932)) !important;
+    height: min(932px, 100dvh, calc(100dvw * 932 / 430)) !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    aspect-ratio: 430 / 932 !important;
+    box-sizing: border-box !important;
+    flex: 0 1 auto !important;
+    overflow: hidden !important;
+  }
+  @supports (height: 100svh) {
+    .zara-phone-frame {
+      width: min(430px, 100dvw, calc(100svh * 430 / 932)) !important;
+      height: min(932px, 100svh, calc(100dvw * 932 / 430)) !important;
+    }
+  }
+  .zara-screen {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    contain: layout paint;
+  }
+  .zara-screen-content {
+    overflow: hidden !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .zara-screen-content,
+  .zara-screen-content * {
+    box-sizing: border-box;
+    min-width: 0;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  .zara-screen-content > div {
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    padding-left: max(0px, var(--zara-safe-left));
+    padding-right: max(0px, var(--zara-safe-right));
+  }
+  .cart-screen {
+    overflow-x: hidden !important;
+    scroll-padding-bottom: calc(168px + var(--zara-safe-bottom));
+  }
+  .cart-checkout-bar {
+    bottom: calc(72px + var(--zara-safe-bottom)) !important;
+    z-index: 140 !important;
+    box-shadow: 0 -10px 28px rgba(0,0,0,0.08);
+  }
+  .for-you-section {
+    max-width: calc(100% - 32px);
+    min-width: 0;
+    contain: layout paint;
+  }
+  .for-you-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: start;
+    width: 100%;
+    max-width: 100%;
+  }
+  .for-you-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0 !important;
+    overflow: hidden;
+  }
+  .for-you-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .bottom-nav-glass,
+  .bottom-nav-glass-dark {
+    overflow: hidden;
+  }
+  .nav-item {
+    justify-content: center;
+    min-width: 0 !important;
+    white-space: nowrap;
+    writing-mode: horizontal-tb !important;
+  }
+  .nav-item span {
+    display: block;
+    max-width: 100%;
+    line-height: 1.1;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    writing-mode: horizontal-tb !important;
+  }
+  .product-carousel,
+  .category-carousel,
+  .gallery-scroll {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory !important;
+    scroll-behavior: smooth !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+  }
+  .product-carousel {
+    gap: clamp(10px, 2.8vw, 12px) !important;
+    padding-inline: clamp(14px, 3.8vw, 16px) !important;
+    scroll-padding-inline: clamp(14px, 3.8vw, 16px);
+  }
+  .product-carousel::-webkit-scrollbar,
+  .category-carousel::-webkit-scrollbar,
+  .gallery-scroll::-webkit-scrollbar {
+    display: none !important;
+  }
+  .product-card-item {
+    flex: 0 0 clamp(136px, 37.5vw, 150px) !important;
+    width: clamp(136px, 37.5vw, 150px) !important;
+    min-width: 0 !important;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .product-card-media {
+    width: 100% !important;
+    aspect-ratio: 150 / 190 !important;
+    height: auto !important;
+  }
+  .mini-product-carousel {
+    padding-inline: 0 !important;
+    scroll-padding-inline: 0;
+  }
+  .mini-product-carousel > * {
+    flex: 0 0 clamp(104px, 30vw, 120px) !important;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .category-carousel {
+    padding-inline: 2px;
+    scroll-padding-inline: 2px;
+  }
+  .category-carousel > * {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  @media (max-width: 380px) {
+    .product-card-item {
+      flex-basis: 132px !important;
+      width: 132px !important;
+    }
+  }
   @keyframes shimmer {
     0% { transform: translateX(-100%); }
     100% { transform: translateX(100%); }
@@ -4616,7 +4836,8 @@ export default function Home() {
     addToCart(product, product.colors[0], product.sizes[0])
     toggleWishlist(product.id)
     showToast('Moved to Cart', 'success')
-  }, [addToCart, toggleWishlist, showToast])
+    navigateTo('cart')
+  }, [addToCart, toggleWishlist, showToast, navigateTo])
 
   const handleQuickAdd = useCallback((product: Product, size: string) => {
     addToCart(product, product.colors[0], size)
@@ -4629,7 +4850,7 @@ export default function Home() {
       case 'search': return <SearchScreen onNavigate={navigateTo} onSelectProduct={handleSelectProduct} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} showToast={showToast} />
       case 'listing': return <ListingScreen onSelectProduct={handleSelectProduct} onBack={goBack} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} showFilterModal={showFilterModal} setShowFilterModal={setShowFilterModal} onQuickAdd={handleQuickAdd} />
       case 'detail': return selectedProduct ? (
-        <ProductDetailScreen product={selectedProduct} onBack={goBack} onAddToCart={(p, c, s) => { addToCart(p, c, s) }} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} onShowReviews={() => setShowReviews(true)} onShowSizeGuide={() => setShowSizeGuide(true)} onShare={() => setShowShareSheet(true)} onShowImageZoom={() => setShowImageZoom(true)} onSelectProduct={handleSelectProduct} />
+        <ProductDetailScreen product={selectedProduct} onBack={goBack} onAddToCart={(p, c, s) => { addToCart(p, c, s) }} onGoToCart={() => navigateTo('cart')} wishlist={wishlist} toggleWishlist={toggleWishlist} theme={theme} onShowReviews={() => setShowReviews(true)} onShowSizeGuide={() => setShowSizeGuide(true)} onShare={() => setShowShareSheet(true)} onShowImageZoom={() => setShowImageZoom(true)} onSelectProduct={handleSelectProduct} />
       ) : null
       case 'cart': return <CartScreen cart={cart} onUpdateQty={updateCartQty} onRemove={removeFromCart} onNavigate={navigateTo} onApplyCoupon={applyCoupon} theme={theme} couponApplied={couponApplied} couponDiscount={couponDiscount} />
       case 'checkout': return <CheckoutScreen onNavigate={navigateTo} onBack={goBack} cart={cart} theme={theme} onEditAddress={() => setShowAddressEdit(true)} />
@@ -4648,15 +4869,17 @@ export default function Home() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: premiumStyles }} />
-      <div style={{
-        width: '100%', minHeight: '100vh',
+      <div className="zara-stage" style={{
+        width: '100dvw', height: '100dvh', minHeight: '100dvh',
         background: darkMode
           ? 'linear-gradient(145deg, #1A1A1A 0%, #111111 30%, #0A0A0A 60%, #111111 80%, #1A1A1A 100%)'
           : 'linear-gradient(145deg, #F5F2ED 0%, #E8E3DC 30%, #D9D3CB 60%, #E8E3DC 80%, #F5F2ED 100%)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-        padding: 20,
+        padding: 0,
         position: 'relative',
+        overflow: 'hidden',
+        boxSizing: 'border-box',
       }}>
         {/* Subtle background texture pattern */}
         <div style={{
@@ -4665,15 +4888,28 @@ export default function Home() {
           pointerEvents: 'none',
         }} />
         {/* Phone Frame */}
-        <div style={{
-          width: 430, height: 932,
+      <div className="zara-phone-frame" style={{
+          width: 'min(430px, 100dvw, calc(100dvh * 430 / 932))',
+          height: 'min(932px, 100dvh, calc(100dvw * 932 / 430))',
+          aspectRatio: '430 / 932',
           borderRadius: 48,
           backgroundColor: '#111111',
-          padding: 8,
+          padding: 'clamp(0px, 1.9vw, 8px)',
           boxShadow: '0 40px 80px rgba(0,0,0,0.35), 0 15px 30px rgba(0,0,0,0.2), 0 0 0 1px rgba(203,184,157,0.15), inset 0 1px 0 rgba(255,255,255,0.08)',
           position: 'relative',
-          flexShrink: 0,
+          flexShrink: 1,
+          maxWidth: '100dvw',
+          maxHeight: '100dvh',
+          boxSizing: 'border-box',
         }}>
+        <div style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          // Mobile safe-area handling (iPhone notch/home-indicator)
+          paddingBottom: 'env(safe-area-inset-bottom)',
+          zIndex: 0,
+        }} />
         {/* Gold accent line on frame */}
         <div style={{
           position: 'absolute', top: 12, left: 12, right: 12, bottom: 12,
@@ -4681,13 +4917,16 @@ export default function Home() {
           pointerEvents: 'none', zIndex: 1,
         }} />
         {/* Screen Area */}
-        <div className="smooth-theme-transition" style={{
-          width: '100%', height: '100%',
-          borderRadius: 42,
-          overflow: 'hidden',
-          position: 'relative',
-          backgroundColor: theme.bg,
-        }}>
+<div className="zara-screen smooth-theme-transition iphone-clip" style={{
+            width: '100%', height: '100%',
+            borderRadius: 42,
+            overflow: 'hidden',
+            position: 'relative',
+            backgroundColor: theme.bg,
+            /* Critical: ensure clip-path applies correctly for fixed/absolute children */
+            WebkitMaskImage: "-webkit-radial-gradient(#000, #000)",
+            WebkitMaskRepeat: "no-repeat",
+          }}>
           {/* Dynamic Island */}
           <div style={{
             position: 'absolute', top: 8, left: '50%', transform: 'translateX(-50%)',
@@ -4698,23 +4937,23 @@ export default function Home() {
           {/* Status Bar */}
           <div style={{
             position: 'absolute', top: 0, left: 0, right: 0,
-            height: 48, display: 'flex', justifyContent: 'space-between',
-            alignItems: 'flex-end', padding: '0 24px 4px',
-            zIndex: 150, color: theme.text, fontSize: 12, fontWeight: 600,
+            height: 44, display: 'flex', justifyContent: 'space-between',
+            alignItems: 'flex-start', padding: '20px 24px 0',
+            zIndex: 150, color: theme.text, fontSize: 16, fontWeight: 700,
             fontFamily: 'var(--font-poppins), Poppins, sans-serif',
           }}>
-            <span>9:41</span>
-            <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+            <span style={{ fontSize: 18, lineHeight: 1, letterSpacing: -0.2 }}>9:41</span>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: -3 }}>
               {/* Moon/Sun toggle icon */}
               <div onClick={() => setDarkMode(!darkMode)} style={{ cursor: 'pointer', marginLeft: 6, display: 'flex', alignItems: 'center' }}>
                 {darkMode ? (
-                  <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#FFD700" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                  <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#FFD700" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
                 ) : (
-                  <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={theme.text} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                  <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={theme.text} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                 )}
               </div>
-              <svg width={14} height={14} viewBox="0 0 24 24" fill={theme.text}><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
-              <svg width={14} height={14} viewBox="0 0 24 24" fill={theme.text}><rect x="2" y="6" width="18" height="12" rx="2" stroke={theme.text} strokeWidth="1.5" fill="none"/><rect x="4" y="8" width="12" height="8" rx="1" fill={theme.text}/><rect x="21" y="10" width="2" height="4" rx="0.5" fill={theme.text}/></svg>
+              <svg width={19} height={19} viewBox="0 0 24 24" fill={theme.text}><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+              <svg width={19} height={19} viewBox="0 0 24 24" fill={theme.text}><rect x="2" y="6" width="18" height="12" rx="2" stroke={theme.text} strokeWidth="1.5" fill="none"/><rect x="4" y="8" width="12" height="8" rx="1" fill={theme.text}/><rect x="21" y="10" width="2" height="4" rx="0.5" fill={theme.text}/></svg>
             </div>
           </div>
 
@@ -4722,9 +4961,15 @@ export default function Home() {
           <ToastNotification toast={toast} theme={theme} />
 
           {/* Screen Content - with slide transitions */}
-          <div className={transitionDir === 'left' ? 'screen-slide-left-enter' : transitionDir === 'right' ? 'screen-slide-right-enter' : ''} style={{
+<div className={`zara-screen-content ${transitionDir === 'left' ? 'screen-slide-left-enter' : transitionDir === 'right' ? 'screen-slide-right-enter' : ''}`} style={{
             position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
             paddingTop: 48,
+            // Prevent content from sliding under the bottom nav on iOS
+            paddingBottom: showBottomNav ? 'calc(72px + env(safe-area-inset-bottom))' : 'env(safe-area-inset-bottom)',
+            boxSizing: 'border-box',
+            overflow: 'hidden',
+            /* Important: keep all scrolling + absolute children clipped by the iPhone curve shell */
+            clipPath: 'inherit',
           }}>
             {renderScreen()}
           </div>
